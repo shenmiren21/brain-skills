@@ -33,3 +33,5 @@ Agent Skills 的工具，不写死模型、不写死某个工具的专属工具�
 
 - `extract-taste/canvas/annotate.js` 为 @neueface/annotate（MIT）。
 - 本仓库未附许可证文件，默认保留所有权利；要开源请自行添加 LICENSE。
+
+上游同步见 [UPSTREAM.md](UPSTREAM.md)：`upstream/` 存上游原样快照，`skills/` 是适配版，更新走三方合并。
