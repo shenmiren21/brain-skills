@@ -1,0 +1,35 @@
+# Brain Skills
+
+一套以 `brain/` 知识库为核心的 agent 工作流 skills，适配反重力（Antigravity）等支持
+Agent Skills 的工具，不写死模型、不写死某个工具的专属工具名。
+
+## 组成
+
+| Skill | 用途 |
+|---|---|
+| `brain` | 知识库地基：`brain/` 目录结构、索引、wikilink、写入门槛 |
+| `reflect` | 单次会话收尾：把教训分流到 brain / skill 文件 / 结构化约束 |
+| `meditate` | 定期审计整个 brain：剪过期、合并重复、提炼原则（删除类操作先批准） |
+| `ruminate` | 挖历史对话记录，找没沉淀的模式（先确认记录位置与格式） |
+| `plan` | 中大型任务分阶段计划，写到 `brain/plans/`，只计划不实现 |
+| `review` | 基于 `brain/principles.md` 的原则对照评审，默认只评审不改代码 |
+| `how` | 解释代码库架构；复杂问题派探索子 agent，可选多视角 critic 评审 |
+| `extract-taste` | 把视觉参考（网站/图片/视频/app）提炼成可构建的 taste canvas |
+
+## 安装（反重力 Antigravity）
+
+把 `skills/` 下各目录拷到项目的 `.agent/skills/`（workspace 级），
+把 `brain/` 拷到项目根目录。之后在对话里说触发词即可，如
+「reflect」「meditate」「plan this」「review this」。
+
+## 安全约定
+
+- 不自动搜索/安装外部 skill（供应链风险）；缺领域 skill 时只报告，
+  用户明确批准后才安装，并记录装了什么。
+- 删除、合并 brain 笔记等不可逆操作，先列清单经用户批准再执行。
+- ruminate 挖出的内容可能含敏感信息，只留本地，不外发。
+
+## 说明
+
+- `extract-taste/canvas/annotate.js` 为 @neueface/annotate（MIT）。
+- 本仓库未附许可证文件，默认保留所有权利；要开源请自行添加 LICENSE。
