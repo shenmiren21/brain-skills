@@ -1,46 +1,42 @@
-# Upstream 同步接口
+# 上游更新接口
 
-本仓库的 skills 不是从零写的：`upstream/` 保存上游原样快照，`skills/` 是
-本地适配版。保留这条接口的目的：上游出新版时，能三方合并进来，而不是
-覆盖掉本地改造，或对着新版重新适配一遍。
+本仓库的 skills 来自原作者的 GitHub 仓库，本地做了适配改造。
+上游代码**不进本仓库**；更新时从原作者仓库拉取、对比、合并。
 
-## 来源登记
+## 来源
 
-| Skill | 上游来源 | 快照日期 | 本地改造 |
+| Skill | 原作者仓库 | 上游路径 | 许可证 |
 |---|---|---|---|
-| brain | 本地 magpie 库（原始出处未登记） | 2026-12-25 | 无 |
-| extract-taste | ibelick/skills（MIT） | 2026-12-25 | 无 |
-| how | 本地 magpie 库（原始出处未登记） | 2026-12-25 | 工具名去绑定 |
-| meditate | 本地 magpie 库（原始出处未登记） | 2026-12-25 | 审批门、工具名去绑定 |
-| plan | 本地 magpie 库（原始出处未登记） | 2026-12-25 | 删自动装 skill、工具名去绑定 |
-| reflect | 本地 magpie 库（原始出处未登记） | 2026-12-25 | 路径 `.agent/skills/` |
-| review | 本地 magpie 库（原始出处未登记） | 2026-12-25 | 删自动装 skill、工具名去绑定 |
-| ruminate | 本地 magpie 库（原始出处未登记） | 2026-12-25 | 记录路径去假设、敏感信息约定 |
+| brain / meditate / plan / reflect / review / ruminate | [poteto/brainmaxxing](https://github.com/poteto/brainmaxxing)（Lauren Tan） | `.agents/skills/<skill>/` | MIT |
+| how | [poteto/how](https://github.com/poteto/how)（Lauren Tan） | `skills/how/` | MIT |
+| extract-taste | [ibelick/skills](https://github.com/ibelick/skills)（Julien Thibeaut） | `skills/extract-taste/` | MIT |
 
-知道某个 skill 的原始仓库后，把地址和许可证补进上表；补齐后可用
-`git remote add upstream-<skill> <url>` + `git subtree pull` 直接拉更新。
+## 拉取更新
 
-## 更新流程
+```sh
+sh scripts/fetch-upstream.sh
+```
 
-1. 拿到上游新版，先整目录覆盖 `upstream/<skill>/`（保持原样，不做任何本地修改），提交一次，提交信息写清上游版本/日期。
-2. 三方合并到适配版：基线 = 旧 upstream，本地 = `skills/<skill>/`，新版 = 新 upstream。
-   单文件可用 `git merge-file skills/<skill>/SKILL.md <旧upstream文件> upstream/<skill>/SKILL.md`；
-   或直接让 agent 按三方差异合并，冲突处保留本地改造意图（见下）。
-3. 合并后跑 `sh scripts/check-upstream.sh` 复查差异清单，确认剩下的差异
-   全部是登记在案的本地改造，没有上游新内容被漏掉。
-4. 提交合并结果，更新上表的快照日期。
+脚本把三个上游仓库拉到 `.upstream-cache/`（已 gitignore，不提交），
+逐个 skill 与本地 `skills/` 对比，报告哪些一致、哪些有差异。
+差异 = 本地改造 + 上游新更新；逐文件 `diff -u` 看清哪部分是上游新增，
+只合并上游新增，保留下面的本地改造。
 
-## 本地改造意图（合并冲突时保留这些）
+## 本地改造（合并时保留）
 
 - 不自动搜索/安装外部 skill：只报告缺口，用户批准才装（plan、review）。
 - 删除/合并 brain 笔记等不可逆操作先批准（meditate）。
 - 不写死某个工具的专属工具名和模型 ID：写意图 + 降级方式（全部）。
 - 不假设对话记录位置/格式；挖出内容只留本地（ruminate）。
 - skills 路径用 `.agent/skills/`（反重力 workspace 约定）。
+- 本地新增：`brain/` 骨架、README、本文件、scripts/，上游更新不碰。
 
-## 约定
+## 同步记录
 
-- `upstream/` 只放上游原样文件，永不在里面做本地修改——它是合并基线，
-  改了基线三方合并就失效。
-- 本地新增文件（brain/ 骨架、README、本文件、scripts/）不在 upstream 里，
-  上游更新不碰它们。
+| 日期 | 上游 | 上游提交 | 说明 |
+|---|---|---|---|
+| 2026-12-25 | poteto/brainmaxxing | ec4d8e4 | 首次登记；brain/reflect 与上游一致，plan/review/ruminate 差异为本地改造 |
+| 2026-12-25 | poteto/how | b1ef429 | 首次登记；差异为本地改造 |
+| 2026-12-25 | ibelick/skills | 301548b | 首次登记；extract-taste 与上游一致 |
+
+每次合并上游更新后，在上表加一行（日期、仓库、新提交、合了什么）。
