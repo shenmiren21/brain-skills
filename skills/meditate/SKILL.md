@@ -47,7 +47,7 @@ Check all reports for findings that belong in skill files, not `brain/`. Update 
 
 ### 6. Apply changes
 
-**先把变更清单给用户批准，再应用。** 删除、合并笔记这类不可逆操作必须逐项列出（删什么、为什么），用户点头后才执行；纯修正（改错、补链接）可直接做并在摘要里说明。
+Apply all changes directly. The user reviews the diff.
 
 - **Outdated notes**: Update or delete
 - **Redundant notes**: Merge into the stronger note, delete the weaker

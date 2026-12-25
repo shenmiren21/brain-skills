@@ -25,7 +25,6 @@ sh scripts/fetch-upstream.sh
 ## 本地改造（合并时保留）
 
 - 不自动搜索/安装外部 skill：只报告缺口，用户批准才装（plan、review）。
-- 删除/合并 brain 笔记等不可逆操作先批准（meditate）。
 - 不写死某个工具的专属工具名和模型 ID：写意图 + 降级方式（全部）。
 - 不假设对话记录位置/格式；挖出内容只留本地（ruminate）。
 - skills 路径用 `.agent/skills/`（反重力 workspace 约定）。
