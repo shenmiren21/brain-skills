@@ -36,6 +36,23 @@ for s in brain meditate plan reflect review ruminate; do
 done
 compare how "$CACHE/how/skills/how"
 compare extract-taste "$CACHE/ibelick-skills/skills/extract-taste"
+# 这三个技能的许可证在上游项目根目录，本地随技能一起分发。
+compare_adapted() {
+  for part in SKILL.md LICENSE; do
+    source_path="$2/skills/$1/$part"
+    if [ "$part" = LICENSE ]; then source_path="$2/LICENSE"; fi
+    if diff -q "$source_path" "skills/$1/$part" >/dev/null; then
+      echo "$1/$part: 与上游一致"
+    else
+      result=$?
+      if [ "$result" -gt 1 ]; then return "$result"; fi
+      echo "$1/$part: 有差异，查看 diff -u $source_path skills/$1/$part"
+    fi
+  done
+}
+compare_adapted create-design-md "$CACHE/ibelick-skills"
+compare_adapted blast-radius "$CACHE/cursor-plugins/pstack"
+compare_adapted tdd "$CACHE/cursor-plugins/pstack"
 compare create-verification-skill "$CACHE/cursor-plugins/pstack/skills/create-verification-skill"
 compare maintain-verification-skill "$CACHE/cursor-plugins/pstack/skills/maintain-verification-skill"
 
