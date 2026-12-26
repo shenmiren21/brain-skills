@@ -17,10 +17,17 @@ Agent Skills 的工具，不写死模型、不写死某个工具的专属工具�
 | `create-verification-skill` | 给项目生成专属 verify 技能：功能地图 + 实跑证据（手动触发） |
 | `maintain-verification-skill` | 维护 verify 技能与功能地图：对账、实跑、只出已证明的修正（手动触发） |
 
-## 安装（反重力 Antigravity）
+## 安装模型：技能全局，brain 随项目
 
-把 `skills/` 下各目录拷到项目的 `.agents/skills/`（workspace 级），
-把 `brain/` 拷到项目根目录。之后在对话里说触发词即可，如
+- **技能装全局**：`skills/` 下各目录装到全局技能目录
+  （或由 magpie 统一供给各工具）。新建任何项目都能调用，
+  不用每个项目拷一遍。
+- **brain 随项目**：`brain/` 是项目级长期记忆（原则、计划、教训），
+  每个项目根目录一份。不要装全局——所有项目共用一份会互相污染。
+  新项目没拷 brain 时，plan/reflect/meditate 首次运行会自建骨架
+  （目录 + index.md + principles.md），无需手动拷。
+
+之后在对话里说触发词即可，如
 「reflect」「meditate」「plan this」「review this」。
 
 ## 安全约定

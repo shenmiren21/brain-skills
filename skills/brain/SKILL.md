@@ -12,6 +12,17 @@ Persistent memory across sessions. Obsidian vault at `brain/`.
 
 The brain is the foundation of the entire workflow — every agent, skill, and session reads it. Low-quality or speculative content degrades everything downstream. Before adding anything, ask: "Does this genuinely improve how the system operates?" If the answer isn't a clear yes, don't write it.
 
+## Install Model
+
+Skills install globally (or are supplied by a gateway such as
+magpie); `brain/` lives per project, at the project root. Never
+install brain globally — projects would pollute each other.
+
+If `brain/` does not exist in the current project, create the
+skeleton before anything else: `brain/index.md`,
+`brain/principles.md`, `brain/principles/`, `brain/codebase/`,
+`brain/plans/`. Then proceed. Do not stop to ask.
+
 ## Before Writing
 
 Read `brain/index.md` first. Then read the relevant entrypoint for your topic:

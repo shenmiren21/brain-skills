@@ -28,7 +28,7 @@ Tell the user this task doesn't need a plan and suggest implementing directly wi
 
 ## Step 1 — Load Principles
 
-Read `brain/principles.md`. Follow every `[[wikilink]]` and read each linked principle file. These principles govern all plan decisions — refer back to them throughout.
+If `brain/` is missing in this project, create the skeleton first (see brain skill Install Model). Read `brain/principles.md`. Follow every `[[wikilink]]` and read each linked principle file. These principles govern all plan decisions — refer back to them throughout.
 
 Read `brain/principles.md` and its wikilinks (never restate principles from memory — they change).
 

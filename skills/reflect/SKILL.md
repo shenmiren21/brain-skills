@@ -13,7 +13,7 @@ Review the conversation and persist learnings — to `brain/`, to skill files, o
 
 ## Process
 
-1. **Read `brain/index.md`** to understand what notes already exist
+1. If `brain/` is missing in this project, create the skeleton first (see brain skill Install Model). **Read `brain/index.md`** to understand what notes already exist
 2. **Scan the conversation** for:
    - Mistakes made and corrections received
    - User preferences and workflow patterns
