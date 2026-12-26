@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: "先写失败测试、补回归测试。手动触发，仅在明确要求修复时修改业务代码。 Use only when the user explicitly asks for TDD, a failing test, or a regression test, OR when the bug has an obvious cheap local test target. Skip when the test path is unclear, expensive, integration-heavy, or not requested."
+description: "先写失败测试、补回归测试。手动触发，仅在明确要求修复时修改业务代码。 Use only when the user explicitly asks for TDD, a failing test, or a regression test, or invokes this skill for a bug with a cheap local test target. Skip when the test path is unclear, expensive, integration-heavy, or not requested."
 disable-model-invocation: true
 ---
 
