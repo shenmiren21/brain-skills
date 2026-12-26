@@ -9,8 +9,8 @@
 |---|---|---|---|
 | brain / meditate / plan / reflect / review / ruminate | [poteto/brainmaxxing](https://github.com/poteto/brainmaxxing)（Lauren Tan） | `.agents/skills/<skill>/` | MIT |
 | how | [poteto/how](https://github.com/poteto/how)（Lauren Tan） | `skills/how/` | MIT |
-| extract-taste | [ibelick/skills](https://github.com/ibelick/skills)（Julien Thibeaut） | `skills/extract-taste/` | MIT |
-| create-verification-skill / maintain-verification-skill | [cursor/plugins](https://github.com/cursor/plugins)（Lauren Tan / poteto，pstack） | `pstack/skills/<skill>/` | MIT |
+| extract-taste / create-design-md | [ibelick/skills](https://github.com/ibelick/skills)（Julien Thibeaut） | `skills/<skill>/` | MIT |
+| create-verification-skill / maintain-verification-skill / blast-radius / tdd | [cursor/plugins](https://github.com/cursor/plugins)（Lauren Tan / poteto，pstack） | `pstack/skills/<skill>/` | MIT |
 
 ## 拉取更新
 
@@ -34,6 +34,9 @@ sh scripts/fetch-upstream.sh
 - 通用玩法（2026-12-26）：how/plan/review/brain 文末「本地规矩」节，源自 Google 官方 70 条指南筛选，合并上游时保留。
 - poteto 经验四条（2026-12-26）：plan（复述目标、目标大胆）/review（empirical、少互审）/how（先补词汇）文末本地规矩追加，源自 poteto 经验清单，合并上游时保留。
 
+- blast-radius、tdd 保留手动调用。保留中文触发说明、只读分析、单 Agent 顺序检查、隔离数据和按请求区分补测试与修复。
+- create-design-md 只读采集，不自动下载 CLI，缺工具时区分草稿与已验证输出。三个目录均保留上游 MIT LICENSE，更新时核对原仓库 ibelick/skills 的 LICENSE 和 cursor/plugins 的 pstack/LICENSE。
+
 ## 同步记录
 
 | 日期 | 上游 | 上游提交 | 说明 |
@@ -42,5 +45,7 @@ sh scripts/fetch-upstream.sh
 | 2026-12-25 | poteto/how | b1ef429 | 首次登记；差异为本地改造 |
 | 2026-12-25 | ibelick/skills | 301548b | 首次登记；extract-taste 与上游一致 |
 | 2026-12-26 | cursor/plugins | 3f7f415 | verify 双技能入库；上游骨架全保留，差异为本地规矩适配 |
+| 2026-12-26 | cursor/plugins | 3f7f415 | 引入 blast-radius、tdd 并适配单 Agent 和本地执行边界 |
+| 2026-12-26 | ibelick/skills | 301548b | 引入 create-design-md 并适配离线环境 |
 
 每次合并上游更新后，在上表加一行（日期、仓库、新提交、合了什么）。
