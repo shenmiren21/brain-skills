@@ -1,16 +1,13 @@
 ---
 name: plan
-description: >-
-  Break down medium-to-large tasks into phased plans in brain/plans/. Planning only — does not
-  implement. Use for new features, multi-file refactors, or architectural changes — not small
-  fixes. Triggers: "plan this", "break this down".
+description: "制定方案、拆分阶段并列出验收条件，只计划不实施。Plan a multi-step change without implementing it."
 ---
 
 # Plan
 
-Produce implementation plans grounded in project principles. Write plans to `brain/plans/`. 交付物是计划本身；计划写完不要顺手改代码（这是范围约束，不是要你停下等我）。
+Produce implementation plans grounded in project principles. 有知识库时写入 `brain/plans/`。若缺少知识库，默认在回复中交付计划，跳过以下文件和索引步骤。 交付物是计划本身；计划写完不要顺手改代码（这是范围约束，不是要你停下等我）。
 
-**用任务清单跟踪进度。** 用当前工具（反重力）的任务清单为每一步建一项，开始时标进行中、完成时标完成；没有任务清单工具时在回复里维护一份清单。
+多阶段任务用简短清单跟踪进度，简单任务直接给结果。
 
 ## Step 0 — Triage Complexity
 
@@ -27,13 +24,11 @@ Tell the user this task doesn't need a plan and suggest implementing directly wi
 
 ## Step 1 — Load Principles
 
-Read `brain/principles.md`. Follow every `[[wikilink]]` and read each linked principle file. These principles govern all plan decisions — refer back to them throughout.
-
-读 `brain/principles.md` 及其 wikilink（不要凭记忆复述原则——它会变）。
+有 `brain/principles.md` 时读取相关原则与链接。缺失时按项目文档、现有代码和测试判断，说明限制，不臆造原则。
 
 ## Step 2 — Define Scope and Constraints
 
-探索代码库之前，先向用户提问消除歧义（有结构化提问工具就用，没有就直接在对话里问）：
+仅当歧义会改变实施范围时，先向用户提问（有结构化提问工具就用，没有就直接在对话里问）：
 
 - What is in scope vs explicitly out of scope?
 - Are there constraints (dependencies, platform requirements, existing patterns to preserve)?
@@ -41,21 +36,17 @@ Read `brain/principles.md`. Follow every `[[wikilink]]` and read each linked pri
 
 Frame questions with concrete options. If the request is already clear, confirm scope boundaries briefly and move on.
 
-## Step 3 — Explore Context with Subagents
+## Step 3 — Explore Context
 
-**Always** delegate exploration to subagents via the `Task` tool. Never do large-scale codebase exploration in the main context.
-
-派探索子 agent（当前工具支持子 agent 时；不支持就自己分段探索）去：
+默认单人分段检查以下内容。仅当任务复杂、各部分独立且宿主允许时才并行。
 - Read existing code in affected areas
 - Identify patterns, conventions, and dependencies
 - Map architecture relevant to the change
 - Find tests, types, and related infrastructure
 
-Run multiple agents in parallel when investigating independent areas.
-
 ## Step 4 — Gather Domain Skills
 
-Check installed skills (`.agent/skills/`) for any that match the plan's domain. **Invoke matched skills** — read their output and incorporate domain guidance into the plan.
+按需读取宿主已安装的领域说明。排除自身、调用链上的技能和手动触发技能。不要启动写入或递归调用。
 
 如果计划涉及已装 skills **未覆盖**的领域：只报告缺口和候选 skill 的来源/维护者/许可证，**不要自动搜索或安装外部 skill**（供应链风险）；用户明确批准后才安装，并记录装了什么。
 
@@ -65,7 +56,7 @@ Create the plan directory and files manually:
 
 1. Create `brain/plans/NN-slug-name/overview.md` (or a single file for simple plans)
 2. Create phase files as needed
-3. Update `brain/plans/index.md` with a link to the new plan
+3. Create `brain/plans/index.md` if absent; add the plan link once
 
 ### Phase sizing
 
@@ -112,7 +103,7 @@ Each phase file must include:
 
 Order phases per the sequencing principle: infrastructure and shared types first, features after. Each phase should be independently shippable.
 
-**Skill changes:** If a phase involves creating or updating a skill (any file in `.agent/skills/` or `.agent/skills/`), the phase must instruct the implementer to follow the skill format conventions in this repo (frontmatter name/description + body) during that phase.
+**Skill changes:** If a phase involves creating or updating a skill (any file in the active skill directory), the phase must instruct the implementer to follow the skill format conventions in this repo (frontmatter name/description + body) during that phase.
 
 ### Redesign check
 
@@ -145,13 +136,11 @@ Per prove-it-works: "it compiles" is not verification. Every phase must describe
 
 ## Step 7 — Update Plans Index
 
-Update `brain/plans/index.md` with a wikilink to the new plan's overview.
-
-Do NOT edit `brain/index.md` — the auto-index hook maintains it automatically.
+检查计划链接可达。若钩子未运行或未生成链接，在 `brain/index.md` 补上 `[[plans/index]]`，保留其他条目。
 
 ## Step 8 — Present to User
 
-Summarize the plan: list the phases, scope boundaries, applicable skills, and verification approach. Ask the user to review the plan files in `brain/plans/`.
+Summarize the plan: list the phases, scope boundaries, applicable skills, and verification approach. Include plan paths if written.
 
 计划已完成，交付即可。何时执行由我决定，不需要为此再问一轮。
 
