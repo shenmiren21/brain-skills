@@ -1,8 +1,6 @@
 ---
 name: brain
-description: >-
-  Read/write brain files (Obsidian vault at brain/). Use for any task that persists knowledge —
-  reflection, planning, or direct edits. Triggers: brain/ modifications, "add to brain".
+description: "知识库读写、记录项目知识。Read or update indexed brain notes. Use for explicit knowledge edits, not planning or session retrospectives."
 ---
 
 # Brain
@@ -13,7 +11,7 @@ The brain is the foundation of the entire workflow — every agent, skill, and s
 
 ## Before Writing
 
-Read `brain/index.md` first. Then read the relevant entrypoint for your topic:
+Read `brain/index.md` first. 缺失时先确认目标目录。若已授权初始化则仅补缺失的索引，其他情况只返回建议，禁止覆盖已有笔记。 Then read the relevant entrypoint for your topic:
 
 - `brain/principles.md` for principle updates
 
