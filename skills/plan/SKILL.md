@@ -1,6 +1,6 @@
 ---
 name: plan
-description: "制定方案、拆分阶段并列出验收条件，只计划不实施。Plan a multi-step change without implementing it."
+description: "制定方案、比较架构与接口、拆分阶段并列出验收条件，只计划不实施。Plan a multi-step change without implementing it."
 ---
 
 # Plan
@@ -105,16 +105,16 @@ Order phases per the sequencing principle: infrastructure and shared types first
 
 **Skill changes:** If a phase involves creating or updating a skill (any file in the active skill directory), the phase must instruct the implementer to follow the skill format conventions in this repo (frontmatter name/description + body) during that phase.
 
-### Redesign check
+### 架构方案比较
 
-For changes touching existing code, apply redesign-from-first-principles:
-> "If we were building this from scratch with this requirement, what would we build?"
+仅在涉及模块边界、共享状态、接口变化或重复补丁时展开。简单变更直接列步骤。只要求设计时，在回复中给出比较即可，不实施改动。
 
-Don't bolt changes onto existing designs — redesign holistically.
+1. 按入口、直接调用方和数据流列出受影响的系统与兼容约束。
+2. 独立画出两个实质不同的方案，例如复用现有边界与调整状态归属。各给出最小类型、接口签名和调用示例，明确写入者与失败路径。
+3. 比较每份状态是否有唯一权威来源、每类操作是否有清楚的标准入口、调用方需要了解多少内部细节。说明迁移与回退成本、验证办法及不选另一方案的理由。
+4. 有证据时优先简化重复路径。若现有限制只允许一个方案，说明排除条件。争议未决时列出能区分方案的最小实验，禁止把推测写成结论。
 
-### Alternatives check
-
-For architectural decisions, briefly sketch 2-3 approaches in the overview's Constraints section. State which was chosen and why. This prevents premature commitment and documents the design space explored.
+默认自行比较，无需安装 architect、arena 或额外模型。
 
 ## Step 6 — Verification Strategy
 
