@@ -5,6 +5,8 @@ description: >-
   or assess quality of work — "review", "review this", "code review", "check this".
 ---
 
+> 中文触发：「评审一下」「审一下」「看看有没有问题」。
+
 # Review
 
 Thorough review grounded in project principles. 默认只评审、不改代码；若我明确说「顺手改掉」，就直接改。
@@ -40,7 +42,7 @@ Run multiple agents in parallel when investigating independent areas.
 
 ## Step 4 — Gather Domain Skills
 
-Check installed skills (`.agent/skills/`) for any that match the review's domain.
+Check installed skills (`.agents/skills/`) for any that match the review's domain.
 
 **Invoke matched skills now** — read their output and use domain guidance to inform your review.
 

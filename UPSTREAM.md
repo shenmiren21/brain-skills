@@ -28,7 +28,7 @@ sh scripts/fetch-upstream.sh
 - 不自动搜索/安装外部 skill：只报告缺口，用户批准才装（plan、review）。
 - 不写死某个工具的专属工具名和模型 ID：写意图 + 降级方式（全部）。
 - 不假设对话记录位置/格式；挖出内容只留本地（ruminate）。
-- skills 路径用 `.agent/skills/`（反重力 workspace 约定）；verify 生成器输出 `.agents/skills/verify-<app>/`、功能地图 `references/features/`，对齐已有 verify-cms 结构。
+- skills 路径全库统一 `.agents/skills/`（2026-12-26 由 .agent 统一）；verify 生成器输出 `.agents/skills/verify-<app>/`、功能地图 `references/features/`，对齐已有 verify-cms 结构。
 - verify 双技能保留上游 `disable-model-invocation: true`（手动触发）、功能地图示例和 maintain 完整流程；本地只加凭据只记名、隔离实例、证据分层、修复二测、shell/绝对路径规矩。
 - 本地新增：`brain/` 骨架、README、本文件、scripts/，上游更新不碰。
 - 通用玩法（2026-12-26）：how/plan/review/brain 文末「本地规矩」节，源自 Google 官方 70 条指南筛选，合并上游时保留。
@@ -44,3 +44,6 @@ sh scripts/fetch-upstream.sh
 | 2026-12-26 | cursor/plugins | 3f7f415 | verify 双技能入库；上游骨架全保留，差异为本地规矩适配 |
 
 每次合并上游更新后，在上表加一行（日期、仓库、新提交、合了什么）。
+
+- 能用性修复（2026-12-26）：中文触发词、reflect/meditate/ruminate 边界、
+  index 自维护（无 hook）、plan 矛盾句删除、NOTICE、自检脚本，合并上游时保留。

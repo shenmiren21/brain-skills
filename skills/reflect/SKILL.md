@@ -6,6 +6,8 @@ description: >-
   "remember this".
 ---
 
+> 中文触发：「复盘」「记住这个」「收尾沉淀」。只管单次会话收尾；定期审计用 meditate，挖历史对话用 ruminate。
+
 # Reflect
 
 Review the conversation and persist learnings — to `brain/`, to skill files, or as structural enforcement.
@@ -41,7 +43,7 @@ Codebase knowledge, principles, gotchas — anything that informs future session
 - Group in directories with index files using `[[wikilinks]]`.
 - No inlined content in index files.
 
-### Skill improvements (`.agent/skills/<skill>/`)
+### Skill improvements (`.agents/skills/<skill>/`)
 
 If a learning is about how a specific skill works — its process, prompts, or edge cases — update the skill directly.
 

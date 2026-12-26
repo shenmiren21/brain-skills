@@ -6,6 +6,8 @@ description: >-
   fixes. Triggers: "plan this", "break this down".
 ---
 
+> 中文触发：「计划一下」「拆一下这个任务」「先出方案」。
+
 # Plan
 
 Produce implementation plans grounded in project principles. Write plans to `brain/plans/`. 交付物是计划本身；计划写完不要顺手改代码（这是范围约束，不是要你停下等我）。
@@ -55,7 +57,7 @@ Run multiple agents in parallel when investigating independent areas.
 
 ## Step 4 — Gather Domain Skills
 
-Check installed skills (`.agent/skills/`) for any that match the plan's domain. **Invoke matched skills** — read their output and incorporate domain guidance into the plan.
+Check installed skills (`.agents/skills/`) for any that match the plan's domain. **Invoke matched skills** — read their output and incorporate domain guidance into the plan.
 
 如果计划涉及已装 skills **未覆盖**的领域：只报告缺口和候选 skill 的来源/维护者/许可证，**不要自动搜索或安装外部 skill**（供应链风险）；用户明确批准后才安装，并记录装了什么。
 
@@ -112,7 +114,7 @@ Each phase file must include:
 
 Order phases per the sequencing principle: infrastructure and shared types first, features after. Each phase should be independently shippable.
 
-**Skill changes:** If a phase involves creating or updating a skill (any file in `.agent/skills/` or `.agent/skills/`), the phase must instruct the implementer to follow the skill format conventions in this repo (frontmatter name/description + body) during that phase.
+**Skill changes:** If a phase involves creating or updating a skill (any file in `.agents/skills/` or `.agents/skills/`), the phase must instruct the implementer to follow the skill format conventions in this repo (frontmatter name/description + body) during that phase.
 
 ### Redesign check
 
@@ -147,11 +149,11 @@ Per prove-it-works: "it compiles" is not verification. Every phase must describe
 
 Update `brain/plans/index.md` with a wikilink to the new plan's overview.
 
-Do NOT edit `brain/index.md` — the auto-index hook maintains it automatically.
+Update `brain/index.md` yourself when you add or remove brain files — there is no auto-index hook in this repo; the index is maintained by whichever skill touches brain/.
 
 ## Step 8 — Present to User
 
-Summarize the plan: list the phases, scope boundaries, applicable skills, and verification approach. Ask the user to review the plan files in `brain/plans/`.
+Summarize the plan: list the phases, scope boundaries, applicable skills, and verification approach.
 
 计划已完成，交付即可。何时执行由我决定，不需要为此再问一轮。
 

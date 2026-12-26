@@ -5,6 +5,8 @@ description: >-
   review skills for structural encoding opportunities. Triggers: "meditate", "audit the brain".
 ---
 
+> 中文触发：「审计知识库」「整理 brain」。只管定期审计修剪；单次会话收尾用 reflect。
+
 # Meditate
 
 **Quality bar:** A note earns its place by being **high-signal** (the model would reliably get this wrong without it), **high-frequency** (comes up in most sessions or most tasks of a type), or **high-impact** (getting it wrong causes significant damage or wasted work). Everything else is noise. A lean, precise brain outperforms a comprehensive but bloated one.
@@ -14,8 +16,8 @@ description: >-
 ### 1. Build snapshots
 
 ```bash
-sh .agent/skills/meditate/scripts/snapshot.sh brain/ /tmp/brain-snapshot.md
-sh .agent/skills/meditate/scripts/snapshot.sh .agent/skills/ /tmp/skills-snapshot.md
+sh .agents/skills/meditate/scripts/snapshot.sh brain/ /tmp/brain-snapshot.md
+sh .agents/skills/meditate/scripts/snapshot.sh .agents/skills/ /tmp/skills-snapshot.md
 ```
 
 Files are delimited with `=== path/to/file.md ===` headers. Also locate the tool's auto-memory directory if it has one (path depends on the tool; skip if none).

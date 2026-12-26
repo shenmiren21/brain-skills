@@ -3,6 +3,8 @@ name: how
 description: Explain how something works in this codebase by exploring code and producing a clear architectural explanation. Optionally critique the architecture for issues.
 ---
 
+> 中文触发：「这块是怎么工作的」「讲讲这个架构」。
+
 # How
 
 Explore the codebase to answer "how does X work?" questions. Produce clear architectural explanations at the level of a senior engineer onboarding onto a subsystem — enough to build a working mental model, not so much that it reads like annotated source code.

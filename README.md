@@ -20,9 +20,14 @@ Agent Skills 的工具，不写死模型、不写死某个工具的专属工具�
 
 ## 安装（反重力 Antigravity）
 
-把 `skills/` 下各目录拷到项目的 `.agent/skills/`（workspace 级），
+把 `skills/` 下各目录拷到项目的 `.agents/skills/`（workspace 级），
 把 `brain/` 拷到项目根目录。之后在对话里说触发词即可，如
-「reflect」「meditate」「plan this」「review this」。
+「复盘」「审计知识库」「计划一下」「评审一下」。
+
+装完自检：`python3 scripts/check-skills.py` 全绿；
+再在对话里说「计划一下」应触发 plan、「评审一下」应触发 review，
+且 plan 写入 `brain/plans/` 并自行更新 `brain/index.md`
+（本仓库无 auto-index hook，索引由触碰 brain/ 的 skill 维护）。
 
 ## 安全约定
 
@@ -33,7 +38,7 @@ Agent Skills 的工具，不写死模型、不写死某个工具的专属工具�
 ## 说明
 
 - `extract-taste/canvas/annotate.js` 为 @neueface/annotate（MIT）。
-- 本仓库未附许可证文件，默认保留所有权利；要开源请自行添加 LICENSE。
+- 来源与权利见 [NOTICE.md](NOTICE.md)：上游均为 MIT，本地改造为维护者所作。
 
 上游更新见 [UPSTREAM.md](UPSTREAM.md)：运行 `sh scripts/fetch-upstream.sh` 从原作者仓库拉取对比，上游代码不进本仓库。
 
