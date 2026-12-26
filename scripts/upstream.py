@@ -29,7 +29,8 @@ def compare_extras(folder, base, head, cache):
     if cache == "brainmaxxing":
         paths = [f"brain/principles/{name}.md" for name in PRINCIPLES] + ["LICENSE"]
     elif cache == "cursor-plugins":
-        paths = ["pstack/skills/architect/SKILL.md", "pstack/skills/correct/SKILL.md"]
+        targets = {"architect": "plan", "correct": "reflect", "interrogate": "review"}
+        paths = [f"pstack/skills/{skill}/SKILL.md" for skill in targets]
     else:
         return
     for path in paths:
@@ -38,7 +39,7 @@ def compare_extras(folder, base, head, cache):
         after = git(folder, "show", f"{head}:{path}") if names.strip() else None
         if cache == "cursor-plugins":
             if before != after:
-                target = "plan" if "/architect/" in path else "reflect"
+                target = targets[Path(path).parent.name]
                 print(f"参考来源变化，复核 {target}  {path}")
             continue
         target = "brain/principles/LICENSE" if path == "LICENSE" else path
