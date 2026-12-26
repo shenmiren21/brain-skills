@@ -7,7 +7,7 @@ Options:
   --batches N        Number of batch manifests to create (default: 5)
   --from YYYY-MM-DD  Include conversations modified on or after this date
   --to YYYY-MM-DD    Include conversations modified on or before this date
-  --min-size BYTES   Minimum file size in bytes (default: 500)
+  --min-size BYTES   Minimum file size in bytes (default: 0)
 
 Date filters are composable:
   --from 2026-02-13 --to 2026-02-13   Exactly Feb 13
@@ -23,19 +23,23 @@ import argparse
 import json
 import os
 import sys
-import glob
+from pathlib import Path
 from datetime import date, datetime
 
 
 def extract_messages(fpath: str) -> list[str]:
     """Extract user and assistant text messages from a JSONL conversation file."""
     messages = []
-    with open(fpath) as f:
-        for line in f:
+    with open(fpath, encoding="utf-8-sig") as f:
+        for number, line in enumerate(f, 1):
+            if not line.strip():
+                continue
             try:
                 d = json.loads(line)
-            except (json.JSONDecodeError, ValueError):
-                continue
+            except json.JSONDecodeError:
+                raise ValueError(f"Invalid JSONL at {fpath}:{number}") from None
+            if not isinstance(d, dict):
+                raise ValueError(f"Expected object at {fpath}:{number}")
 
             msg_type = d.get("type", "")
             msg = d.get("message", {})
@@ -53,16 +57,16 @@ def extract_messages(fpath: str) -> list[str]:
 
             for t in texts:
                 clean = t.strip()
-                if not clean or len(clean) <= 10:
+                if not clean:
                     continue
                 # Skip system-reminder-only messages
                 if clean.startswith("<system-reminder>") and clean.endswith("</system-reminder>"):
                     continue
 
                 if msg_type == "user" and not d.get("isMeta"):
-                    messages.append(f"[USER]: {t[:3000]}")
+                    messages.append(f"[USER]: {t}")
                 elif msg_type == "assistant":
-                    messages.append(f"[ASSISTANT]: {t[:800]}")
+                    messages.append(f"[ASSISTANT]: {t}")
 
     return messages
 
@@ -83,16 +87,28 @@ def main():
                         help="Include conversations modified on or after this date (YYYY-MM-DD)")
     parser.add_argument("--to", dest="to_date", type=date.fromisoformat,
                         help="Include conversations modified on or before this date (YYYY-MM-DD)")
-    parser.add_argument("--min-size", type=int, default=500,
-                        help="Minimum file size in bytes (default: 500)")
+    parser.add_argument("--min-size", type=int, default=0,
+                        help="Minimum file size in bytes (default: 0)")
 
     args = parser.parse_args()
 
-    os.makedirs(args.output_dir, exist_ok=True)
+    if not Path(args.project_dir).is_dir():
+        parser.error("missing conversation directory")
+    if args.batches < 1 or args.min_size < 0:
+        parser.error("batches must be positive and min-size nonnegative")
+    if args.from_date and args.to_date and args.from_date > args.to_date:
+        parser.error("invalid date range")
+    dest = Path(args.output_dir)
+    dest.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if dest.is_symlink() or any(dest.iterdir()):
+        parser.error("use a new empty output directory for each run")
+    args.output_dir = str(dest.resolve())
 
     # Find conversation files, applying size and date filters
     files = []
-    for f in glob.glob(f"{args.project_dir}/*.jsonl"):
+    for f in Path(args.project_dir).glob("*.jsonl"):
+        if f.is_symlink() or not f.is_file():
+            continue
         if os.path.getsize(f) < args.min_size:
             continue
         if args.from_date or args.to_date:
@@ -112,7 +128,7 @@ def main():
         date_desc = f" (from {args.from_date})"
     elif args.to_date:
         date_desc = f" (to {args.to_date})"
-    print(f"Found {len(files)} non-empty conversations{date_desc}", file=sys.stderr)
+    print(f"Found {len(files)} candidate conversations{date_desc}", file=sys.stderr)
 
     # Extract messages
     extracted = []
@@ -121,23 +137,26 @@ def main():
         out_path = f"{args.output_dir}/{idx:03d}_{fname}.txt"
         messages = extract_messages(fpath)
         if messages:
-            with open(out_path, "w") as out:
+            with open(out_path, "x", encoding="utf-8") as out:
                 out.write("\n\n".join(messages))
             extracted.append(out_path)
 
     print(f"Extracted {len(extracted)} conversations with content", file=sys.stderr)
+
+    if not extracted:
+        parser.error("no eligible messages; check format and filters")
 
     # Create batch manifests
     batch_dir = f"{args.output_dir}/batches"
     os.makedirs(batch_dir, exist_ok=True)
     batch_size = max(1, (len(extracted) + args.batches - 1) // args.batches)
 
-    for b in range(args.batches):
+    for b in range(min(args.batches, len(extracted))):
         batch_files = extracted[b * batch_size : (b + 1) * batch_size]
         if not batch_files:
             continue
         manifest = f"{batch_dir}/batch_{b}.txt"
-        with open(manifest, "w") as mf:
+        with open(manifest, "x", encoding="utf-8") as mf:
             mf.write("\n".join(batch_files) + "\n")
         print(f"Batch {b}: {len(batch_files)} conversations", file=sys.stderr)
 
