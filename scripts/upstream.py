@@ -14,9 +14,37 @@ SOURCES = {
     "ibelick-skills": ("ibelick/skills", "301548b627b2415413756e85203f1cd1d47b77b4",
                        "skills", "extract-taste create-design-md"),
     "cursor-plugins": ("cursor/plugins", "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
-                       "pstack/skills", "create-verification-skill maintain-verification-skill blast-radius tdd")
+                       "pstack/skills", "create-verification-skill maintain-verification-skill blast-radius tdd why")
 }
-LICENSES = {"create-design-md": "LICENSE", "tdd": "pstack/LICENSE", "blast-radius": "pstack/LICENSE"}
+LICENSES = {"why": "pstack/LICENSE", "create-design-md": "LICENSE", "tdd": "pstack/LICENSE", "blast-radius": "pstack/LICENSE"}
+
+
+PRINCIPLES = (
+    "fix-root-causes", "prove-it-works", "make-operations-idempotent",
+    "boundary-discipline", "subtract-before-you-add", "guard-the-context-window",
+)
+
+
+def compare_extras(folder, base, head, cache):
+    if cache == "brainmaxxing":
+        paths = [f"brain/principles/{name}.md" for name in PRINCIPLES] + ["LICENSE"]
+    elif cache == "cursor-plugins":
+        paths = ["pstack/skills/architect/SKILL.md", "pstack/skills/correct/SKILL.md"]
+    else:
+        return
+    for path in paths:
+        before = git(folder, "show", f"{base}:{path}")
+        names = git(folder, "ls-tree", "-r", "--name-only", head, "--", path)
+        after = git(folder, "show", f"{head}:{path}") if names.strip() else None
+        if cache == "cursor-plugins":
+            if before != after:
+                target = "plan" if "/architect/" in path else "reflect"
+                print(f"参考来源变化，复核 {target}  {path}")
+            continue
+        target = "brain/principles/LICENSE" if path == "LICENSE" else path
+        file = ROOT / target
+        local = file.read_bytes() if file.is_file() else None
+        print(classify(*map(normalized, (before, local, after))), target)
 
 
 def git(folder, *args):
@@ -89,6 +117,7 @@ def run(cache, source, offline):
         raise ValueError(f"missing cache: {folder}")
     head = git(folder, "rev-parse", "--verify", "refs/brain-skills/latest").decode().strip()
     print(f"{repo}  {base[:10]} -> {head[:10]}")
+    compare_extras(folder, base, head, cache)
     for name in names.split():
         compare(folder, base, head, prefix, name)
 
