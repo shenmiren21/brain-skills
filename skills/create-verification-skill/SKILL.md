@@ -1,10 +1,12 @@
 ---
 name: create-verification-skill
-description: "Generate a project-local verification skill that drives your app the way a user does — any language, framework, or platform. Use for /create-verification-skill, \"make a control skill for this repo\", or when a project has no scripted way to prove UI/CLI/service behavior."
+description: "手动创建项目验证技能和功能地图。Generate a project-local verification skill from real app behavior. Use maintain for existing maps."
 disable-model-invocation: true
 ---
 
 # Create a verification skill
+
+优先沿用已有验证技能目录；否则选择宿主能发现的项目技能目录。下文 `.agents/skills/` 表示默认示例，所有输出使用同一根目录。已有同名目标时先报告，不覆盖。无法启动应用时列出阻塞，不编造验证步骤。
 
 Every serious project needs a scripted way to drive the real app and prove behavior: launch it, exercise a feature the way a user would, and capture evidence. This skill generates that as a project-local skill (`.agents/skills/verify-<app>/`) tailored to the repo. You write the generator's output for the next agent, not for a human: it will be read cold, mid-task, by an agent that has never seen the app.
 
