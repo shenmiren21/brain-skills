@@ -9,7 +9,6 @@
 |---|---|---|---|
 | brain / meditate / plan / reflect / review / ruminate | [poteto/brainmaxxing](https://github.com/poteto/brainmaxxing)（Lauren Tan） | `.agents/skills/<skill>/` | MIT |
 | how | [poteto/how](https://github.com/poteto/how)（Lauren Tan） | `skills/how/` | MIT |
-| extract-taste | [ibelick/skills](https://github.com/ibelick/skills)（Julien Thibeaut） | `skills/extract-taste/` | MIT |
 | create-verification-skill / maintain-verification-skill | [cursor/plugins](https://github.com/cursor/plugins)（Lauren Tan / poteto，pstack） | `pstack/skills/<skill>/` | MIT |
 
 ## 拉取更新
@@ -40,7 +39,6 @@ sh scripts/fetch-upstream.sh
 |---|---|---|---|
 | 2026-12-25 | poteto/brainmaxxing | ec4d8e4 | 首次登记；brain/reflect 与上游一致，plan/review/ruminate 差异为本地改造 |
 | 2026-12-25 | poteto/how | b1ef429 | 首次登记；差异为本地改造 |
-| 2026-12-25 | ibelick/skills | 301548b | 首次登记；extract-taste 与上游一致 |
 | 2026-12-26 | cursor/plugins | 3f7f415 | verify 双技能入库；上游骨架全保留，差异为本地规矩适配 |
 
 每次合并上游更新后，在上表加一行（日期、仓库、新提交、合了什么）。
@@ -52,3 +50,5 @@ sh scripts/fetch-upstream.sh
   JSONL 与 md/txt 转录；hooks/ 通用脚本 + 各工具挂载说明。
 - ruminate 多工具适配（2026-12-26）：Codex rollout、Antigravity
   transcript、dsh zstd 解压、auto 自动探测四工具记录目录。
+- extract-taste 已删除（2026-12-26，维护者判断用处不大）；
+  仓库现为 poteto 三库的 9 个技能。
