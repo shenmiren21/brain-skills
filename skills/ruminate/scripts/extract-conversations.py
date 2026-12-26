@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Extract user and assistant messages from Claude Code conversation JSONL files.
+"""Extract user and assistant messages from conversation files (any tool).
+
+支持三种输入，自动识别：
+  1. Claude Code JSONL（type/message 结构）
+  2. 通用 JSONL：每行 {"role": "user|assistant", "content": "..."}
+  3. Markdown/txt 转录：以 [USER]/[ASSISTANT] 或 用户：/助手： 分段
 
 Usage: extract-conversations.py <project-dir> <output-dir> [options]
 
@@ -28,8 +33,19 @@ from datetime import date, datetime
 
 
 def extract_messages(fpath: str) -> list[str]:
-    """Extract user and assistant text messages from a JSONL conversation file."""
+    """Extract user and assistant text messages from a conversation file."""
     messages = []
+    if fpath.endswith((".md", ".txt")):
+        import re
+        text = open(fpath).read()
+        parts = re.split(r"(?m)^(?:\[(USER|ASSISTANT)\]|(用户|助手)[:：])\s*", text)
+        # parts: [pre, tag1, tag2, body, tag1, tag2, body, ...]
+        for i in range(1, len(parts) - 2, 3):
+            tag = parts[i] or ("USER" if parts[i+1] == "用户" else "ASSISTANT")
+            body = (parts[i+2] or "").strip()
+            if len(body) > 10:
+                messages.append(f"[{tag}]: {body[:3000 if tag=='USER' else 800]}")
+        return messages
     with open(fpath) as f:
         for line in f:
             try:
@@ -37,6 +53,13 @@ def extract_messages(fpath: str) -> list[str]:
             except (json.JSONDecodeError, ValueError):
                 continue
 
+            # 通用 JSONL: {"role": ..., "content": ...}
+            if d.get("role") in ("user", "assistant") and isinstance(d.get("content"), str):
+                t = d["content"].strip()
+                if len(t) > 10:
+                    tag = "USER" if d["role"] == "user" else "ASSISTANT"
+                    messages.append(f"[{tag}]: {t[:3000 if tag=='USER' else 800]}")
+                continue
             msg_type = d.get("type", "")
             msg = d.get("message", {})
             if not isinstance(msg, dict):
@@ -74,7 +97,7 @@ def file_mod_date(fpath: str) -> date:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Extract messages from Claude Code conversation JSONL files."
+        description="Extract messages from conversation files (Claude Code JSONL, generic role/content JSONL, or md/txt transcripts)."
     )
     parser.add_argument("project_dir", help="Directory containing .jsonl conversation files")
     parser.add_argument("output_dir", help="Directory to write extracted conversations")
@@ -92,7 +115,7 @@ def main():
 
     # Find conversation files, applying size and date filters
     files = []
-    for f in glob.glob(f"{args.project_dir}/*.jsonl"):
+    for f in glob.glob(f"{args.project_dir}/*.jsonl") + glob.glob(f"{args.project_dir}/*.md") + glob.glob(f"{args.project_dir}/*.txt"):
         if os.path.getsize(f) < args.min_size:
             continue
         if args.from_date or args.to_date:
@@ -117,7 +140,7 @@ def main():
     # Extract messages
     extracted = []
     for idx, fpath in enumerate(files):
-        fname = os.path.basename(fpath).replace(".jsonl", "")
+        fname = os.path.splitext(os.path.basename(fpath))[0]
         out_path = f"{args.output_dir}/{idx:03d}_{fname}.txt"
         messages = extract_messages(fpath)
         if messages:

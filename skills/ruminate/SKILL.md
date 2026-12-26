@@ -20,10 +20,13 @@ Build a brain snapshot: `sh .agents/skills/meditate/scripts/snapshot.sh brain/ /
 
 Find the project conversation directory:
 
-对话记录目录由当前工具决定，先确认再用：
-- Claude Code: `~/.claude/projects/-<cwd-with-dashes-replacing-slashes>/`（JSONL，提取脚本直接可用）
-- 反重力 Antigravity: 先确认本机对话记录的存放位置与格式；若不是 JSONL，先导出/转换成同样的 JSONL 结构再跑提取脚本，不要假设路径。
-- 其他工具: 同理，先定位、确认格式，再提取。
+对话记录目录由当前工具决定，先确认再用。提取脚本支持三种输入，
+自动识别，全工具通用：
+- Claude Code JSONL：`~/.claude/projects/-<cwd-with-dashes>/`
+- 通用 JSONL：每行 `{"role": "user|assistant", "content": "..."}`
+- Markdown/txt 转录：以 `[USER]`/`[ASSISTANT]` 或 `用户：`/`助手：` 分段
+反重力等工具先定位本机记录位置与格式；不是以上三种就先导出成
+转录文本再跑脚本，不要假设路径。
 
 挖出的内容可能含敏感信息，只留本地，不外发、不贴到公开仓库。
 

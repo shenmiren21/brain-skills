@@ -48,3 +48,5 @@ sh scripts/fetch-upstream.sh
 - 能用性修复（2026-12-26）：路径统一 .agents、index 自维护（无 hook）、
   plan 矛盾句删除，合并上游时保留。中文触发词/自检脚本/NOTICE 已按
   维护者要求移除（上游没有的不自加），LICENSE 用上游 MIT。
+- 全工具化（2026-12-26，维护者要求）：ruminate 提取脚本支持通用
+  JSONL 与 md/txt 转录；hooks/ 通用脚本 + 各工具挂载说明。
