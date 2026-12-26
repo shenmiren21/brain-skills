@@ -15,6 +15,8 @@ Agent Skills 的工具，不写死模型、不写死某个工具的专属工具�
 | `review` | 基于 `brain/principles.md` 的原则对照评审，默认只评审不改代码 |
 | `how` | 解释代码库架构；复杂问题派探索子 agent，可选多视角 critic 评审 |
 | `extract-taste` | 把视觉参考（网站/图片/视频/app）提炼成可构建的 taste canvas |
+| `create-verification-skill` | 给项目生成专属 verify 技能：功能地图 + 实跑证据（手动触发） |
+| `maintain-verification-skill` | 维护 verify 技能与功能地图：对账、实跑、只出已证明的修正（手动触发） |
 
 ## 安装（反重力 Antigravity）
 

@@ -19,6 +19,7 @@ fetch() { # $1=目录名 $2=仓库URL
 fetch brainmaxxing https://github.com/poteto/brainmaxxing
 fetch how https://github.com/poteto/how
 fetch ibelick-skills https://github.com/ibelick/skills
+fetch cursor-plugins https://github.com/cursor/plugins
 echo
 
 compare() { # $1=skill名 $2=上游路径
@@ -35,6 +36,8 @@ for s in brain meditate plan reflect review ruminate; do
 done
 compare how "$CACHE/how/skills/how"
 compare extract-taste "$CACHE/ibelick-skills/skills/extract-taste"
+compare create-verification-skill "$CACHE/cursor-plugins/pstack/skills/create-verification-skill"
+compare maintain-verification-skill "$CACHE/cursor-plugins/pstack/skills/maintain-verification-skill"
 
 echo
 echo "合并上游更新时保留 UPSTREAM.md 里登记的本地改造；合并后更新那里的同步记录。"
