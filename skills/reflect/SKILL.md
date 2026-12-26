@@ -1,9 +1,6 @@
 ---
 name: reflect
-description: >-
-  Reflect on the conversation and update the brain. Use when wrapping up, after mistakes
-  or corrections, or when significant codebase knowledge was gained. Triggers: "reflect",
-  "remember this".
+description: "复盘本次会话，整理当前纠正与经验。Reflect on this session only. Use ruminate for older conversations."
 ---
 
 # Reflect
@@ -12,7 +9,7 @@ Review the conversation and persist learnings — to `brain/`, to skill files, o
 
 ## Process
 
-1. **Read `brain/index.md`** to understand what notes already exist
+1. **Read `brain/index.md`** if available. 没有知识库时只给本次复盘建议，不创建目录。任何技能、脚本、约束文件的修改须在用户授权范围内。
 2. **Scan the conversation** for:
    - Mistakes made and corrections received
    - User preferences and workflow patterns
@@ -41,9 +38,9 @@ Codebase knowledge, principles, gotchas — anything that informs future session
 - Group in directories with index files using `[[wikilinks]]`.
 - No inlined content in index files.
 
-### Skill improvements (`.agent/skills/<skill>/`)
+### Skill improvements (active skill directory)
 
-If a learning is about how a specific skill works — its process, prompts, or edge cases — update the skill directly.
+If a learning is about how a specific skill works — its process, prompts, or edge cases — propose a focused skill edit and apply only if requested.
 
 ### Backlog items
 
