@@ -125,3 +125,10 @@ After presenting all issues, give an overall verdict:
 - 给出结论（Accept / Accept with notes / Revise）+ 编号问题 + 建议改法；除非我要求，否则不动代码，也不需要为此再问一轮
 - Present all sections together, then ask for feedback once at the end
 - Per prove-it-works: if something can be tested, note how in the issue description
+
+## 本地规矩（通用玩法，2026-12-26）
+
+- 证据分层：评审结论标实测 / 模拟 / 未验证；截图分析先说在干什么、
+  再指异常、最后给下一步，不确定的标未验证不猜。
+- 数字带口径：token、用量、性能数字必须注明统计口径
+  （如含缓存复用），生成稿里的数字人工核过才算数。

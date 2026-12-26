@@ -138,3 +138,10 @@ Categorize findings:
 - **Dismissed** — Wrong, missing context, or style preference
 
 Present the explanation first (from Step 1), then the critique verdict below it. The explanation should stand on its own — someone who just wants to understand the system shouldn't have to wade through critique.
+
+## 本地规矩（通用玩法，2026-12-26）
+
+- 只喂相关段落：探索大文件/大仓库时先定位与问题相关的段落再读，
+  不整份吞入；结论带文件路径和出处行号。
+- 敏感内容先本地筛：涉及密钥、身份证、手机号等，先用本地小模型或
+  脚本打码筛查，只输出命中位置（打码），不复述原文，再上云端模型。

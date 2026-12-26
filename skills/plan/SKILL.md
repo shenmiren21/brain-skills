@@ -154,3 +154,11 @@ Do NOT edit `brain/index.md` — the auto-index hook maintains it automatically.
 Summarize the plan: list the phases, scope boundaries, applicable skills, and verification approach. Ask the user to review the plan files in `brain/plans/`.
 
 计划已完成，交付即可。何时执行由我决定，不需要为此再问一轮。
+
+## 本地规矩（通用玩法，2026-12-26）
+
+- 项目文档协议：计划里为目标项目指定 AGENTS.md 三段——运行（命令、
+  shell、绝对路径）、验证（实跑什么、编译通过不算证据）、禁区
+  （不碰正在运行的实例、凭据只记环境变量名）。缺失时列为计划一步。
+- 常用提示词沉淀：重复出现的任务提示词存成一键技能/模板，
+  不每次重写；模板里留占位符和验收口径。
