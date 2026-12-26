@@ -6,7 +6,6 @@ description: >-
   fixes. Triggers: "plan this", "break this down".
 ---
 
-> 中文触发：「计划一下」「拆一下这个任务」「先出方案」。
 
 # Plan
 

@@ -5,7 +5,6 @@ description: >-
   review skills for structural encoding opportunities. Triggers: "meditate", "audit the brain".
 ---
 
-> 中文触发：「审计知识库」「整理 brain」。只管定期审计修剪；单次会话收尾用 reflect。
 
 # Meditate
 

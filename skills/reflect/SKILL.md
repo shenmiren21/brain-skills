@@ -6,7 +6,6 @@ description: >-
   "remember this".
 ---
 
-> 中文触发：「复盘」「记住这个」「收尾沉淀」。只管单次会话收尾；定期审计用 meditate，挖历史对话用 ruminate。
 
 # Reflect
 

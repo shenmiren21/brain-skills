@@ -45,5 +45,6 @@ sh scripts/fetch-upstream.sh
 
 每次合并上游更新后，在上表加一行（日期、仓库、新提交、合了什么）。
 
-- 能用性修复（2026-12-26）：中文触发词、reflect/meditate/ruminate 边界、
-  index 自维护（无 hook）、plan 矛盾句删除、NOTICE、自检脚本，合并上游时保留。
+- 能用性修复（2026-12-26）：路径统一 .agents、index 自维护（无 hook）、
+  plan 矛盾句删除，合并上游时保留。中文触发词/自检脚本/NOTICE 已按
+  维护者要求移除（上游没有的不自加），LICENSE 用上游 MIT。

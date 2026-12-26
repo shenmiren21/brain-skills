@@ -5,7 +5,6 @@ description: >-
   or assess quality of work — "review", "review this", "code review", "check this".
 ---
 
-> 中文触发：「评审一下」「审一下」「看看有没有问题」。
 
 # Review
 

@@ -3,7 +3,6 @@ name: extract-taste
 description: 'Turn any visual reference (a website, image, video or app) into a canvas of its taste in real code: palette, fonts, type scale, signature moment and key elements, for an agent to build from. Use when asked to extract, capture or study a style, to build "in the style of" something, or when building with a canvas already in taste/.'
 ---
 
-> 中文触发：「提取这个风格」「照这个样子做」。
 
 # Extract taste
 

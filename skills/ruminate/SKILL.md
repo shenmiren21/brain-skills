@@ -5,7 +5,6 @@ description: >-
   Cross-references with existing brain content. Triggers: "ruminate", "mine my history".
 ---
 
-> 中文触发：「挖历史对话」「翻旧账找模式」。只管挖历史记录；当前会话沉淀用 reflect。
 
 # Ruminate
 

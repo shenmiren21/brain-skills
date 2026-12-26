@@ -5,7 +5,6 @@ description: >-
   reflection, planning, or direct edits. Triggers: brain/ modifications, "add to brain".
 ---
 
-> 中文触发：「记到知识库」「存进 brain」。
 
 # Brain
 
