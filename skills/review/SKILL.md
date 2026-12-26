@@ -1,21 +1,17 @@
 ---
 name: review
-description: >-
-  Principle-grounded review of code changes, PRs, or plans. Use when asked to review, critique,
-  or assess quality of work — "review", "review this", "code review", "check this".
+description: "审查代码、变更或方案，按风险列出证据。Review code, diffs or plans. Default to read-only. Use how for explanation alone."
 ---
 
 # Review
 
 Thorough review grounded in project principles. 默认只评审、不改代码；若我明确说「顺手改掉」，就直接改。
 
-**用任务清单跟踪进度。** 用当前工具（反重力）的任务清单为每一步建一项，开始时标进行中、完成时标完成；没有任务清单工具时在回复里维护一份清单。
+多阶段任务用简短清单跟踪进度，简单任务直接给结果。
 
 ## Step 1 — Load Principles
 
-Read `brain/principles.md`. Follow every `[[wikilink]]` and read each linked principle file. These principles govern review judgments — refer back to them when evaluating issues.
-
-读 `brain/principles.md` 及其 wikilink（不要凭记忆复述原则——它会变）。
+有 `brain/principles.md` 时读取相关原则与链接。缺失时按项目文档、现有代码和测试判断，说明限制，不臆造原则。
 
 ## Step 2 — Determine Scope
 
@@ -29,20 +25,14 @@ Auto-detect review mode from change size:
 
 For **SMALL CHANGE** reviews, read files directly in the main context — delegation overhead exceeds the cost of reading a few files.
 
-For **BIG CHANGE** reviews, delegate exploration to subagents via the `Task` tool.
-
-派探索子 agent（当前工具支持子 agent 时；不支持就自己分段探索）去：
+默认单人分段检查以下内容。仅当任务复杂、各部分独立且宿主允许时才并行。
 - Read the code or plan under review
 - Identify dependencies, callers, and downstream effects
 - Map relevant types, tests, and infrastructure
 
-Run multiple agents in parallel when investigating independent areas.
-
 ## Step 4 — Gather Domain Skills
 
-Check installed skills (`.agent/skills/`) for any that match the review's domain.
-
-**Invoke matched skills now** — read their output and use domain guidance to inform your review.
+按需读取宿主已安装的领域说明。排除自身、调用链上的技能和手动触发技能。不要启动写入或递归调用。
 
 For domains not covered by installed skills: only report the gap — **do not automatically search for or install external skills** (supply-chain risk); install only after the user explicitly approves, and record what was installed.
 
