@@ -60,6 +60,18 @@ class Library(unittest.TestCase):
         self.assertIn("plan", output.getvalue())
         self.assertNotIn("reflect", output.getvalue())
 
+    def test_interrogate_only_notifies_review(self):
+        def fake_git(folder, command, *args):
+            if command == "ls-tree":
+                return b"present"
+            return args[0].encode() if "/interrogate/" in args[0] else b"same"
+
+        output = io.StringIO()
+        with patch.object(upstream, "git", fake_git), contextlib.redirect_stdout(output):
+            upstream.compare_extras(None, "old", "new", "cursor-plugins")
+        self.assertEqual(output.getvalue().splitlines(),
+                         ["参考来源变化，复核 review  pstack/skills/interrogate/SKILL.md"])
+
     def test_status(self):
         self.assertEqual(upstream.classify(None, b"a", b"a"), "一致")
         self.assertEqual(upstream.classify(None, b"a", None), "本地适配")
