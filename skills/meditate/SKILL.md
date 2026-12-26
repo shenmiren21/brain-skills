@@ -1,8 +1,6 @@
 ---
 name: meditate
-description: >-
-  Audit and evolve the brain vault — prune outdated content, discover cross-cutting principles,
-  review skills for structural encoding opportunities. Triggers: "meditate", "audit the brain".
+description: "审计和整理已有知识库，检查重复、过时内容和失效链接。Audit the brain vault, not chat history. Preview changes first."
 ---
 
 # Meditate
@@ -13,16 +11,17 @@ description: >-
 
 ### 1. Build snapshots
 
-```bash
-sh .agent/skills/meditate/scripts/snapshot.sh brain/ /tmp/brain-snapshot.md
-sh .agent/skills/meditate/scripts/snapshot.sh .agent/skills/ /tmp/skills-snapshot.md
-```
+使用 Python 3.10+，将 `<skill>` 替换为本技能目录，`<source>` 分别取项目 brain 目录与宿主技能目录。每次使用独立的系统临时目录，输出文件在输入目录外。
+
+`python -X utf8 "<skill>/scripts/snapshot.py" "<source>" "<temp>/brain.md"`
+
+技能目录快照改用 `<temp>/skills.md`。缺少技能目录时只审知识库。缺少 brain 或脚本失败时报告原因，不使用旧文件、不写入。没有 Python 时可直接分批只读检查 Markdown 并标注覆盖范围。完成或中断时清理本次临时文件。
 
 Files are delimited with `=== path/to/file.md ===` headers. Also locate the tool's auto-memory directory if it has one (path depends on the tool; skip if none).
 
 ### 2. Auditor (blocking — its report feeds step 3)
 
-Spawn a general-purpose subagent (or run the audit yourself in sections if subagents are unavailable). See `references/agents.md` for the full prompt spec. Inputs: brain snapshot, auto-memory path (if any), project instruction file path (AGENTS.md / GEMINI.md / CLAUDE.md, whichever exists).
+默认自行分段完成，独立且允许的任务可委派。 See `references/agents.md` for the full prompt spec. Inputs: brain snapshot, auto-memory path (if any), project instruction file path (AGENTS.md / GEMINI.md / CLAUDE.md, whichever exists).
 
 Audits brain notes, the project instruction file, and auto-memory for staleness, redundancy, low-value content, verbosity, and orphans. Returns a categorized report.
 
@@ -30,7 +29,7 @@ Audits brain notes, the project instruction file, and auto-memory for staleness,
 
 ### 3. Reviewer (after auditor completes)
 
-Spawn one general-purpose subagent (or do it yourself if unavailable). See `references/agents.md` for the full prompt spec. Inputs: brain snapshot, skills snapshot, auditor report, `brain/principles.md`.
+默认自行分段完成，独立且允许的任务可委派。 See `references/agents.md` for the full prompt spec. Inputs: brain snapshot, skills snapshot, auditor report, `brain/principles.md`.
 
 Combines three concerns in a single pass:
 - **Synthesis**: Proposes missing wikilinks, flags principle tensions, suggests clarifications.
@@ -43,11 +42,11 @@ Present the user with a consolidated summary. See `references/agents.md` for the
 
 ### 5. Route skill-specific learnings
 
-Check all reports for findings that belong in skill files, not `brain/`. Update the skill's SKILL.md or references/ directly. Read the skill first to avoid duplication.
+Check all reports for findings that belong in skill files, not `brain/`. Propose a minimal diff. Read the skill first to avoid duplication.
 
 ### 6. Apply changes
 
-Apply all changes directly. The user reviews the diff.
+默认只给出变更清单。以下写入和第 7 步仅适用于明确授权的范围。删除、合并、改写前先保存可恢复副本，保留未提交的修改。
 
 - **Outdated notes**: Update or delete
 - **Redundant notes**: Merge into the stronger note, delete the weaker
