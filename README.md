@@ -17,6 +17,9 @@ Agent Skills 的工具，不写死模型、不写死某个工具的专属工具�
 | `extract-taste` | 把视觉参考（网站/图片/视频/app）提炼成可构建的 taste canvas |
 | `create-verification-skill` | 给项目生成专属 verify 技能：功能地图 + 实跑证据（手动触发） |
 | `maintain-verification-skill` | 维护 verify 技能与功能地图：对账、实跑、只出已证明的修正（手动触发） |
+| `blast-radius` | 手动分析拟议变更或 diff 的影响范围，默认只读 |
+| `tdd` | 手动复现 Bug，按授权补测试或修复并验证 |
+| `create-design-md` | 从已有项目或公开页面整理 DESIGN.md |
 
 ## 安装（反重力 Antigravity）
 
@@ -52,3 +55,13 @@ Agent Skills 的工具，不写死模型、不写死某个工具的专属工具�
 | 记忆可导出、导入先对照测试、私人档案本地 | `brain` |
 | 复述目标、目标大胆验收收紧、少做无证据互审、empirical、先补词汇（poteto 经验清单，2026-12-26） | `plan` / `review` / `how` |
 | 多智能体 + skills 点名触发 | 全部（verify 双技能手动触发） |
+
+## 三个独立技能的使用示例
+
+已有安装只需将 skills 下的三个同名目录（含 LICENSE）复制到项目的 `.agent/skills/`。其他宿主使用其项目技能目录，避免重复安装。无需 brain、pstack 主入口或多模型。支持手动调用的宿主可用以下示例，否则在对话中点名相应技能。
+
+- `/blast-radius` 检查这次联系人字段改名会影响哪些导入、查询和旧数据读取路径，只报告证据。
+- `/tdd` 给“缺失目录仍返回成功”补回归测试，先复现，再修复并重跑。
+- `/create-design-md` 根据 SkyUI 当前组件和主题生成 DESIGN.md，列出来源与未验证项。
+
+影响分析和 TDD 保留上游手动触发标记，具体支持取决于宿主。设计规范验证只使用已安装工具。GitHub 仓库更新不会自动改变已复制到其他项目的文件。
