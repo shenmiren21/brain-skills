@@ -5,9 +5,9 @@ import re
 import shutil
 import sys
 
-from upstream import ROOT, SOURCES, LICENSES
+from upstream import ROOT, SOURCES, LICENSES, PRINCIPLES
 
-MANUAL = {"blast-radius", "tdd", "create-verification-skill", "maintain-verification-skill"}
+MANUAL = {"why", "blast-radius", "tdd", "create-verification-skill", "maintain-verification-skill"}
 REQUIRED = {
     "meditate": ["scripts/snapshot.py", "scripts/snapshot.sh"],
     "ruminate": ["scripts/extract-conversations.py"],
@@ -46,12 +46,29 @@ def check(folder, readme):
             raise ValueError(f"missing {item}")
 
 
+def check_principles(root):
+    index = (root / "brain/principles.md").read_text(encoding="utf-8")
+    links = re.findall(r"\[\[principles/([a-z0-9-]+)\]\]", index)
+    for slug in (*PRINCIPLES, "encode-lessons-in-structure"):
+        if links.count(slug) != 1:
+            raise ValueError(f"principle missing or duplicated: {slug}")
+    for slug in links:
+        if not (root / "brain/principles" / (slug + ".md")).read_text(encoding="utf-8").strip():
+            raise ValueError(f"empty principle: {slug}")
+    if not (root / "brain/principles/LICENSE").is_file():
+        raise ValueError("missing principles license")
+
+
 def main():
     skills = ROOT / "skills"
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     expected = [n for source in SOURCES.values() for n in source[3].split()]
     actual = {p.name for p in skills.iterdir() if p.is_dir() and not p.name.startswith(".")}
     errors = []
+    try:
+        check_principles(ROOT)
+    except (ValueError, OSError) as exc:
+        errors.append(str(exc))
     if len(set(expected)) != len(expected) or set(expected) != actual:
         errors.append(f"check upstream mappings: {sorted(set(expected) ^ actual)}")
     for name in sorted(actual):
