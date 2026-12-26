@@ -10,7 +10,7 @@
 | brain / meditate / plan / reflect / review / ruminate | [poteto/brainmaxxing](https://github.com/poteto/brainmaxxing)（Lauren Tan） | `.agents/skills/<skill>/` | MIT |
 | how | [poteto/how](https://github.com/poteto/how)（Lauren Tan） | `skills/how/` | MIT |
 | extract-taste / create-design-md | [ibelick/skills](https://github.com/ibelick/skills)（Julien Thibeaut） | `skills/<skill>/` | MIT |
-| create-verification-skill / maintain-verification-skill / blast-radius / tdd | [cursor/plugins](https://github.com/cursor/plugins)（Lauren Tan / poteto，pstack） | `pstack/skills/<skill>/` | MIT |
+| create-verification-skill / maintain-verification-skill / blast-radius / tdd / why | [cursor/plugins](https://github.com/cursor/plugins)（Lauren Tan / poteto，pstack） | `pstack/skills/<skill>/` | MIT |
 
 ## 拉取更新
 
@@ -41,6 +41,11 @@ python -X utf8 scripts/upstream.py --offline
 - blast-radius、tdd 保留手动调用。保留中文触发说明、只读分析、单 Agent 顺序检查、隔离数据和按请求区分补测试与修复。
 - create-design-md 只读采集，不自动下载 CLI，缺工具时区分草稿与已验证输出。三个目录均保留上游 MIT LICENSE，更新时核对原仓库 ibelick/skills 的 LICENSE 和 cursor/plugins 的 pstack/LICENSE。
 
+## 融入现有技能的参考内容
+
+- cursor/plugins 的 pstack/skills/architect 和 correct 仅作为 plan、reflect 的方法来源。上游变动时提示人工复核，不创建同名目录。保留只读诊断和无 arena 依赖的方案比较。why 保留上游手动标记与 MIT 声明，适配为中文只读溯源。
+- poteto/brainmaxxing 的六条原则以中文摘要写在 brain/principles/，该目录附上游 MIT 许可。scripts/upstream.py 的 PRINCIPLES 登记文件名，逐个对比原文、当前摘要和新版。保留原有 encode-lessons-in-structure。自动对比范围不含用户自行添加的知识条目。
+
 ## 同步记录
 
 | 日期 | 上游 | 上游提交 | 说明 |
@@ -51,10 +56,12 @@ python -X utf8 scripts/upstream.py --offline
 | 2026-12-26 | cursor/plugins | 3f7f415 | verify 双技能入库；上游骨架全保留，差异为本地规矩适配 |
 | 2026-12-26 | cursor/plugins | 3f7f415 | 引入 blast-radius、tdd 并适配单 Agent 和本地执行边界 |
 | 2026-12-26 | ibelick/skills | 301548b | 引入 create-design-md 并适配离线环境 |
+| 2026-12-26 | cursor/plugins | 3f7f415 | why 独立适配，architect 与 correct 作为参考 |
+| 2026-12-26 | poteto/brainmaxxing | ec4d8e4 | 新增六条原则摘要和索引检查 |
 
 每次合并上游更新后，在上表加一行（日期、仓库、新提交、合了什么）。
 
 ## 通用适配说明
 
-- 保留四个手动入口，计划与评审默认串行，缺少索引钩子时检查计划链接。
+- 保留五个手动标记，计划与评审默认串行，缺少索引钩子时检查计划链接。
 - 保留非交互网页采集、快照原子替换、完整本地历史提取和独立输出目录。上游合并后运行 README 中的自检与测试。
