@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Extract user and assistant messages from conversation files (any tool).
 
-支持三种输入，自动识别：
-  1. Claude Code JSONL（type/message 结构）
-  2. 通用 JSONL：每行 {"role": "user|assistant", "content": "..."}
-  3. Markdown/txt 转录：以 [USER]/[ASSISTANT] 或 用户：/助手： 分段
+，：
+  1. Claude Code JSONL（type/message ）
+  2.  JSONL： {"role": "user|assistant", "content": "..."}
+  3. Markdown/txt ： [USER]/[ASSISTANT]  ：/： 
 
 Usage: extract-conversations.py <project-dir> <output-dir> [options]
 
@@ -48,15 +48,15 @@ def extract_messages(fpath: str) -> list[str]:
             finally:
                 os.unlink(tmp)
         except (FileNotFoundError, subprocess.TimeoutExpired):
-            print(f"跳过 {fpath}：本机无 zstd 命令", file=sys.stderr)
+            print(f" {fpath}： zstd ", file=sys.stderr)
             return messages
     if fpath.endswith((".md", ".txt")):
         import re
         text = open(fpath).read()
-        parts = re.split(r"(?m)^(?:\[(USER|ASSISTANT)\]|(用户|助手)[:：])\s*", text)
+        parts = re.split(r"(?m)^(?:\[(USER|ASSISTANT)\]|(|)[:：])\s*", text)
         # parts: [pre, tag1, tag2, body, tag1, tag2, body, ...]
         for i in range(1, len(parts) - 2, 3):
-            tag = parts[i] or ("USER" if parts[i+1] == "用户" else "ASSISTANT")
+            tag = parts[i] or ("USER" if parts[i+1] == "" else "ASSISTANT")
             body = (parts[i+2] or "").strip()
             if len(body) > 10:
                 messages.append(f"[{tag}]: {body[:3000 if tag=='USER' else 800]}")
@@ -86,7 +86,7 @@ def extract_messages(fpath: str) -> list[str]:
                     tag = "USER" if "USER" in src else "ASSISTANT"
                     messages.append(f"[{tag}]: {t[:3000 if tag=='USER' else 800]}")
                 continue
-            # 通用 JSONL: {"role": ..., "content": ...}
+            #  JSONL: {"role": ..., "content": ...}
             if d.get("role") in ("user", "assistant") and isinstance(d.get("content"), str):
                 t = d["content"].strip()
                 if len(t) > 10:
@@ -133,7 +133,7 @@ def main():
         description="Extract messages from conversation files (Claude Code JSONL, generic role/content JSONL, or md/txt transcripts)."
     )
     parser.add_argument("project_dir", nargs="?", default="auto",
-                        help="记录目录；填 auto 自动探测本机 Claude/Codex/dsh/Antigravity")
+                        help="； auto  Claude/Codex/dsh/Antigravity")
     parser.add_argument("output_dir", help="Directory to write extracted conversations")
     parser.add_argument("--batches", type=int, default=5, help="Number of batch manifests (default: 5)")
     parser.add_argument("--from", dest="from_date", type=date.fromisoformat,
@@ -164,7 +164,7 @@ def main():
                 found = []
                 for pat in patterns:
                     found += glob.glob(f"{r}/{pat}", recursive=True)
-                print(f"探测 {r}: {len(found)} 个记录文件", file=sys.stderr)
+                print(f" {r}: {len(found)} ", file=sys.stderr)
                 files += found
     else:
         files = (glob.glob(f"{args.project_dir}/**/*.jsonl", recursive=True)

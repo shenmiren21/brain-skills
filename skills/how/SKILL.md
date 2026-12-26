@@ -45,8 +45,8 @@ The right decomposition depends on the question — use your judgment. For narro
 
 Spawn all explorers in a single message:
 
-- 子 agent：通用型（当前工具的子 agent 机制；不支持时串行自己做）
-- `model`: 当前会话模型（不指定）
+- Subagent: general-purpose (current tool mechanism; if unsupported, do it serially yourself)
+- `model`: current session model (unspecified)
 - `readonly`: `true`
 
 Each explorer gets the same base prompt from `references/explorer-prompt.md`, plus a specific exploration angle telling it which slice to focus on. Each explorer should:
@@ -64,8 +64,8 @@ Then proceed to Step 3.
 
 Spawn a single Task subagent that explores and explains in one pass:
 
-- 子 agent：通用型（当前工具的子 agent 机制；不支持时串行自己做）
-- `model`: 当前会话模型（不指定）
+- Subagent: general-purpose (current tool mechanism; if unsupported, do it serially yourself)
+- `model`: current session model (unspecified)
 - `readonly`: `true`
 
 This agent does its own exploration (Glob, Grep, Read) and writes the explanation directly. Read `references/explainer-prompt.md` for the communication style and output format — the agent follows the same structure, it just doesn't have explorer findings as input.
@@ -76,8 +76,8 @@ Proceed to Step 4.
 
 Once all explorers have returned, spawn a single Task subagent to synthesize their findings into one coherent explanation:
 
-- 子 agent：通用型（当前工具的子 agent 机制；不支持时串行自己做）
-- `model`: 当前会话模型（不指定）
+- Subagent: general-purpose (current tool mechanism; if unsupported, do it serially yourself)
+- `model`: current session model (unspecified)
 - `readonly`: `true`
 
 The explainer gets all explorers' findings and writes the human-facing explanation (see output format below). Read `references/explainer-prompt.md` for the full prompt template. The explainer reconciles overlapping findings, resolves contradictions, and weaves the separate slices into a unified picture.
@@ -112,15 +112,15 @@ Run the full explain flow above (Steps 1-4). You need to understand the architec
 
 After the explanation is complete, spawn architectural critics. Launch all in a single message:
 
-| Subagent | 关注视角 |
+| Subagent | Lens |
 |----------|-------|
-| Critic A | 可维护性与演进成本 |
-| Critic B | 边界条件与失败路径 |
-| Critic C | 与现有架构的一致性 |
+| Critic A | Maintainability and evolution cost |
+| Critic B | Edge cases and failure paths |
+| Critic C | Consistency with existing architecture |
 
 For each critic:
-- 子 agent：通用型（当前工具的子 agent 机制；不支持时串行自己做）
-- `model`: 当前会话模型。三个 critic 靠**视角**区分而不是靠不同模型；是否需要更深推理由任务本身决定。
+- Subagent: general-purpose (current tool mechanism; if unsupported, do it serially yourself)
+- `model`: current session model. The three critics differ by **lens**, not by model; depth of reasoning follows the task.
 - `readonly`: `true`
 
 Read `references/critic-prompt.md` for the prompt template. Each critic gets:
@@ -140,12 +140,14 @@ Categorize findings:
 
 Present the explanation first (from Step 1), then the critique verdict below it. The explanation should stand on its own — someone who just wants to understand the system shouldn't have to wade through critique.
 
-## 本地规矩（通用玩法，2026-12-26）
+## Local rules (2026-12-26)
 
-- 只喂相关段落：探索大文件/大仓库时先定位与问题相关的段落再读，
-  不整份吞入；结论带文件路径和出处行号。
-- 敏感内容先本地筛：涉及密钥、身份证、手机号等，先用本地小模型或
-  脚本打码筛查，只输出命中位置（打码），不复述原文，再上云端模型。
-- 先补词汇再提要求：只知效果不知概念名时，先找出对应专业术语
-  和概念边界，再据此提要求；能提出的要求受术语储备限制，
-  解释中顺带给出可复用的关键词。
+- Feed only relevant sections: in large files/repos, locate the
+  sections that bear on the question before reading; never swallow
+  whole files. Conclusions carry file paths and line numbers.
+- Screen sensitive content locally first: keys, IDs, phone numbers
+  get masked by a local model or script; report hit locations
+  (masked), never quote originals, before any cloud model sees it.
+- Vocabulary before requirements: when only the effect is known,
+  find the proper terms and concept boundaries first, then state
+  requirements with them; explanations include reusable keywords.

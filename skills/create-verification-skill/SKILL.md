@@ -52,8 +52,8 @@ Point the user at `/maintain-verification-skill` for keeping the map honest as t
 - Verification never drives, closes, restarts, or overwrites a running
   instance the user depends on; use an isolated instance/data directory and
   kill only processes this run started, by PID.
-- Label every evidence claim by layer: 实测 (ran it) / 模拟 (stand-in) /
-  未验证 (not run). A compile pass is not evidence.
+- Label every evidence claim by layer: tested (ran it) / simulated (stand-in) /
+  unverified (not run). A compile pass is not evidence.
 - When verification finds a defect: fix, then re-run the same feature a second
   round; report both rounds, not just the pass.
 - State the shell explicitly (PowerShell / CMD / POSIX sh) and use absolute

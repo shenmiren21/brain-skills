@@ -20,16 +20,17 @@ Build a brain snapshot: `sh .agents/skills/meditate/scripts/snapshot.sh brain/ /
 
 Find the project conversation directory:
 
-技能一份、工具多个时，历史散在各工具目录。提取脚本填 `auto`
-自动探测本机并全挖，格式自动识别：
-- Claude Code：`~/.claude/projects/<项目>/*.jsonl`
-- Codex：`~/.codex/sessions/年/月/日/rollout-*.jsonl`
-- dsh：`~/.dsh/sessions/<项目>/<会话>/session.vN.jsonl.zstd`（需本机有 zstd）
-- Antigravity：`~/.gemini/antigravity/brain/<会话>/.system_generated/logs/transcript.jsonl`
-- 通用 JSONL `{"role","content"}` 与 md/txt 转录（[USER]/[ASSISTANT]）也认
-只挖单个目录就把目录路径传给脚本，不填 auto。
+One skill set, many tools: history is scattered across tool dirs.
+Pass `auto` to the extraction script to probe this machine and mine
+all of them; formats are auto-detected:
+- Claude Code: `~/.claude/projects/<project>/*.jsonl`
+- Codex: `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`
+- dsh: `~/.dsh/sessions/<project>/<session>/session.vN.jsonl.zstd` (needs zstd)
+- Antigravity: `~/.gemini/antigravity/brain/<session>/.system_generated/logs/transcript.jsonl`
+- Generic `{"role","content"}` JSONL and md/txt transcripts also work
+Pass a directory path instead of `auto` to mine one location only.
 
-挖出的内容可能含敏感信息，只留本地，不外发、不贴到公开仓库。
+Mined content may contain secrets: keep it local, never publish it.
 
 ### 3. Extract conversations
 
@@ -43,7 +44,7 @@ Choose N based on the number of conversations found: ~1 batch per 20 conversatio
 
 ### 4. Spawn analysis team
 
-Spawn N analysis agents (one per batch) in parallel if the tool supports subagents; otherwise process batches sequentially. 不写死模型 ID——用当前会话模型。
+Spawn N analysis agents (one per batch) in parallel if the tool supports subagents; otherwise process batches sequentially. Do not hardcode model IDs; use the current session model.
 
 Each agent's prompt should include:
 

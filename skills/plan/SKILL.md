@@ -9,16 +9,16 @@ description: >-
 
 # Plan
 
-Produce implementation plans grounded in project principles. Write plans to `brain/plans/`. 交付物是计划本身；计划写完不要顺手改代码（这是范围约束，不是要你停下等我）。
+Produce implementation plans grounded in project principles. Write plans to `brain/plans/`. The deliverable is the plan itself; do not change code after writing the plan (scope constraint, not a stop-and-wait).
 
-**用任务清单跟踪进度。** 用当前工具（反重力）的任务清单为每一步建一项，开始时标进行中、完成时标完成；没有任务清单工具时在回复里维护一份清单。
+**Track progress with a task list.** One item per step in the current tool task list; mark in-progress at start, done at completion; without a task-list tool, maintain the list in your reply.
 
 ## Step 0 — Triage Complexity
 
 Before running the full planning workflow, assess whether this task actually needs a plan:
 
 **Trivially small (1–2 files, obvious approach):**
-Tell the user this task doesn't need a plan and suggest implementing directly without the plan skill. 到此为止，是否直接实现由我决定。
+Tell the user this task doesn't need a plan and suggest implementing directly without the plan skill. Stop there; whether to implement directly is the user call.
 
 **Needs planning (proceed to Step 1):**
 - The change spans 3+ files or introduces new architecture
@@ -30,11 +30,11 @@ Tell the user this task doesn't need a plan and suggest implementing directly wi
 
 Read `brain/principles.md`. Follow every `[[wikilink]]` and read each linked principle file. These principles govern all plan decisions — refer back to them throughout.
 
-读 `brain/principles.md` 及其 wikilink（不要凭记忆复述原则——它会变）。
+Read `brain/principles.md` and its wikilinks (never restate principles from memory — they change).
 
 ## Step 2 — Define Scope and Constraints
 
-探索代码库之前，先向用户提问消除歧义（有结构化提问工具就用，没有就直接在对话里问）：
+Before exploring the codebase, ask the user to resolve ambiguity (structured question tool if available, else ask in chat):
 
 - What is in scope vs explicitly out of scope?
 - Are there constraints (dependencies, platform requirements, existing patterns to preserve)?
@@ -46,7 +46,7 @@ Frame questions with concrete options. If the request is already clear, confirm 
 
 **Always** delegate exploration to subagents via the `Task` tool. Never do large-scale codebase exploration in the main context.
 
-派探索子 agent（当前工具支持子 agent 时；不支持就自己分段探索）去：
+Dispatch exploration subagents (if the tool supports them; else explore in sections yourself) to:
 - Read existing code in affected areas
 - Identify patterns, conventions, and dependencies
 - Map architecture relevant to the change
@@ -58,7 +58,7 @@ Run multiple agents in parallel when investigating independent areas.
 
 Check installed skills (`.agents/skills/`) for any that match the plan's domain. **Invoke matched skills** — read their output and incorporate domain guidance into the plan.
 
-如果计划涉及已装 skills **未覆盖**的领域：只报告缺口和候选 skill 的来源/维护者/许可证，**不要自动搜索或安装外部 skill**（供应链风险）；用户明确批准后才安装，并记录装了什么。
+If the plan touches a domain installed skills do **not** cover: report the gap and candidate skill source/maintainer/license only; **never auto-search or install external skills** (supply-chain risk); install only after explicit user approval, and record what was installed.
 
 ## Step 5 — Write the Plan
 
@@ -154,18 +154,24 @@ Update `brain/index.md` yourself when you add or remove brain files — there is
 
 Summarize the plan: list the phases, scope boundaries, applicable skills, and verification approach.
 
-计划已完成，交付即可。何时执行由我决定，不需要为此再问一轮。
+The plan is done; deliver it. When to execute is the user call; do not ask another round about it.
 
-## 本地规矩（通用玩法，2026-12-26）
+## Local rules (2026-12-26)
 
-- 项目文档协议：计划里为目标项目指定 AGENTS.md 三段——运行（命令、
-  shell、绝对路径）、验证（实跑什么、编译通过不算证据）、禁区
-  （不碰正在运行的实例、凭据只记环境变量名）。缺失时列为计划一步。
-- 常用提示词沉淀：重复出现的任务提示词存成一键技能/模板，
-  不每次重写；模板里留占位符和验收口径。
-- 派活前复述目标：复杂需求先完整说明背景、顾虑与限制，再让
-  执行 agent 用自己的话复述目标、验收口径和禁区，复述对了才开工；
-  语音一次讲完想法时同样先复述确认，再执行。
-- 目标大胆、验收收紧：目标可定到提速数倍、删减大量代码不坏功能，
-  逼出架构级方案，不接受第一版、不迷信最小改动；但生产系统与
-  凭据迁移类任务不放开目标，验收口径始终严格客观。
+- Project doc protocol: the plan specifies three AGENTS.md sections
+  for the target project — Run (commands, shell, absolute paths),
+  Verify (what to actually run; a compile pass is not evidence),
+  Off-limits (never touch the running instance; credentials by
+  env-var name only). Missing sections become a plan step.
+- Capture repeated prompts: recurring task prompts become one-click
+  skills/templates with placeholders and acceptance criteria,
+  not rewritten each time.
+- Restate before dispatch: for complex requests, state background,
+  concerns and limits, then have the executing agent restate goal,
+  acceptance criteria and off-limits in its own words; work starts
+  only when the restatement is right. Same for voice-dumped ideas.
+- Bold goals, tight acceptance: goals may target multi-x speedups
+  or deleting large amounts of code without breaking function,
+  forcing architecture-level solutions; reject first drafts and
+  minimal-change worship. Production systems and credential
+  migrations are exempt from bold goals; acceptance stays strict.

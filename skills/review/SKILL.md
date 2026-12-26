@@ -8,15 +8,15 @@ description: >-
 
 # Review
 
-Thorough review grounded in project principles. 默认只评审、不改代码；若我明确说「顺手改掉」，就直接改。
+Thorough review grounded in project principles. Review only by default, no code changes; if the user explicitly says fix it too, fix directly.
 
-**用任务清单跟踪进度。** 用当前工具（反重力）的任务清单为每一步建一项，开始时标进行中、完成时标完成；没有任务清单工具时在回复里维护一份清单。
+**Track progress with a task list.** One item per step; mark in-progress at start, done at completion; without a task-list tool, maintain the list in your reply.
 
 ## Step 1 — Load Principles
 
 Read `brain/principles.md`. Follow every `[[wikilink]]` and read each linked principle file. These principles govern review judgments — refer back to them when evaluating issues.
 
-读 `brain/principles.md` 及其 wikilink（不要凭记忆复述原则——它会变）。
+Read `brain/principles.md` and its wikilinks (never restate principles from memory — they change).
 
 ## Step 2 — Determine Scope
 
@@ -32,7 +32,7 @@ For **SMALL CHANGE** reviews, read files directly in the main context — delega
 
 For **BIG CHANGE** reviews, delegate exploration to subagents via the `Task` tool.
 
-派探索子 agent（当前工具支持子 agent 时；不支持就自己分段探索）去：
+Dispatch exploration subagents (if supported; else explore in sections yourself) to:
 - Read the code or plan under review
 - Identify dependencies, callers, and downstream effects
 - Map relevant types, tests, and infrastructure
@@ -110,7 +110,7 @@ For each changed file, check against loaded principles. Common violations:
 - **medium**: Worth fixing but not blocking on its own. Multiple mediums may trigger rejection.
 - **low**: Style, documentation, minor improvements. Note but don't block on these.
 
-向用户提问时，每个选项标问题编号和选项字母，推荐项放第一。
+When asking the user, label options with question number and letter; recommended option first.
 
 ## Step 7 — Verdict
 
@@ -123,15 +123,18 @@ After presenting all issues, give an overall verdict:
 ## Interaction Rules
 
 - Do not assume priorities on timeline or scale
-- 给出结论（Accept / Accept with notes / Revise）+ 编号问题 + 建议改法；除非我要求，否则不动代码，也不需要为此再问一轮
+- Give the verdict (Accept / Accept with notes / Revise) + numbered issues + suggested fixes; do not touch code unless asked, and do not ask another round about it
 - Present all sections together, then ask for feedback once at the end
 - Per prove-it-works: if something can be tested, note how in the issue description
 
-## 本地规矩（通用玩法，2026-12-26）
+## Local rules (2026-12-26)
 
-- 证据分层：评审结论标实测 / 模拟 / 未验证；截图分析先说在干什么、
-  再指异常、最后给下一步，不确定的标未验证不猜。
-- 数字带口径：token、用量、性能数字必须注明统计口径
-  （如含缓存复用），生成稿里的数字人工核过才算数。
-- empirical 实证优先：结论先复现、后修改、再用实际运行结果证明；
-  没有运行证据的多 agent 互审不算验证，资源优先投复现与测试。
+- Evidence layers: label conclusions tested / simulated /
+  unverified; screenshot analysis states what is happening, then
+  the anomaly, then the next step; uncertainty is labelled, not guessed.
+- Numbers carry their caliber: token, usage and performance figures
+  state what they include (e.g. cache reuse); generated numbers
+  count only after human checking.
+- Empirical first: reproduce, then fix, then prove with actual run
+  results; multi-agent mutual review without run evidence is not
+  verification; spend resources on reproduction and tests first.

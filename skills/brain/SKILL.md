@@ -67,8 +67,9 @@ Ask: "Would I include this in a prompt for a *different* task?"
 - Delete outdated or subsumed notes.
 - Merge overlapping notes before adding new ones.
 
-## 本地规矩（通用玩法，2026-12-26）
+## Local rules (2026-12-26)
 
-- 记忆可迁移、可对照：偏好与档案保持可导出格式；换工具时先导入
-  对照测试记住了什么、漏了什么，再决定是否迁移。私人档案默认本地，
-  不因工具提供导入功能就外发。
+- Memory stays portable and checkable: preferences and profiles in
+  exportable formats; when switching tools, import and diff what was
+  remembered vs missed before migrating. Private archives stay local;
+  an import feature is not a reason to send them out.

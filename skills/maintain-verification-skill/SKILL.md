@@ -45,6 +45,6 @@ Keep concise run notes (features covered, unreachable prerequisites, confirmed d
   into a report.
 - Live passes use an isolated instance/data directory, never the user's
   running instance; kill only processes this run started, by PID.
-- Label results 实测 / 模拟 / 未验证; a compile pass is not evidence.
+- Label results tested / simulated / unverified; a compile pass is not evidence.
 - State the shell explicitly (PowerShell / CMD / POSIX sh) and use absolute
   paths; never `~` in instructions meant for another machine.
