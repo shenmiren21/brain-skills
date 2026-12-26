@@ -132,3 +132,5 @@ After presenting all issues, give an overall verdict:
   再指异常、最后给下一步，不确定的标未验证不猜。
 - 数字带口径：token、用量、性能数字必须注明统计口径
   （如含缓存复用），生成稿里的数字人工核过才算数。
+- empirical 实证优先：结论先复现、后修改、再用实际运行结果证明；
+  没有运行证据的多 agent 互审不算验证，资源优先投复现与测试。

@@ -32,6 +32,7 @@ sh scripts/fetch-upstream.sh
 - verify 双技能保留上游 `disable-model-invocation: true`（手动触发）、功能地图示例和 maintain 完整流程；本地只加凭据只记名、隔离实例、证据分层、修复二测、shell/绝对路径规矩。
 - 本地新增：`brain/` 骨架、README、本文件、scripts/，上游更新不碰。
 - 通用玩法（2026-12-26）：how/plan/review/brain 文末「本地规矩」节，源自 Google 官方 70 条指南筛选，合并上游时保留。
+- 复述目标 + empirical（2026-12-26）：plan/review 文末本地规矩追加，源自 poteto 经验清单，合并上游时保留。
 
 ## 同步记录
 
