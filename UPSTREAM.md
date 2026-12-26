@@ -14,21 +14,25 @@
 
 ## 拉取更新
 
+使用 Git 和 Python 3.10+。原 sh 入口保留。Windows 可直接运行 Python 入口。
+
 ```sh
-sh scripts/fetch-upstream.sh
+python -X utf8 scripts/upstream.py
+python -X utf8 scripts/upstream.py --offline
 ```
 
-脚本把四个上游仓库拉到 `.upstream-cache/`（已 gitignore，不提交），
-逐个 skill 与本地 `skills/` 对比，报告哪些一致、哪些有差异。
-差异 = 本地改造 + 上游新更新；逐文件 `diff -u` 看清哪部分是上游新增，
-只合并上游新增，保留下面的本地改造。
+第一条在 .upstream-cache 中获取四个上游的最新 HEAD 与登记基线，仅更新缓存引用，不切换工作树。第二条复用首次成功拉取的引用，不联网。旧缓存首次使用需在线刷新。若任一来源获取失败，程序非零退出，不将失败视为一致。
+
+按文件比较 scripts/upstream.py 的 SOURCES 基线、本地文件和上游最新版本。忽略文本 CRLF 差异。只在本地变化时标为“本地适配”，只在上游变化时标为“上游变更”，两边均改且结果不同时标为“双方改动，需复核”。后者是文件级提示，具体行能否合并需要复查。已收录技能目录内新增、删除的文件也会对比。没有自动合并或安装新技能。
+
+人工合并并通过自检后再将对应来源的完整提交号写回 SOURCES，同步更新下方记录。不同版本尚未全部核对时保留原基线。
 
 ## 本地改造（合并时保留）
 
 - 不自动搜索/安装外部 skill：只报告缺口，用户批准才装（plan、review）。
 - 不写死某个工具的专属工具名和模型 ID：写意图 + 降级方式（全部）。
 - 不假设对话记录位置/格式；挖出内容只留本地（ruminate）。
-- skills 路径用 `.agent/skills/`（反重力 workspace 约定）；verify 生成器输出 `.agents/skills/verify-<app>/`、功能地图 `references/features/`，对齐已有 verify-cms 结构。
+- skills 路径用 `.agent/skills/`（反重力 workspace 约定）；verify 生成器输出 `.agents/skills/verify-<app>/`、功能地图 `references/features/`，优先沿用已有验证目录或宿主可发现的根目录。
 - verify 双技能保留上游 `disable-model-invocation: true`（手动触发）、功能地图示例和 maintain 完整流程；本地只加凭据只记名、隔离实例、证据分层、修复二测、shell/绝对路径规矩。
 - 本地新增：`brain/` 骨架、README、本文件、scripts/，上游更新不碰。
 - 通用玩法（2026-12-26）：how/plan/review/brain 文末「本地规矩」节，源自 Google 官方 70 条指南筛选，合并上游时保留。
@@ -49,3 +53,8 @@ sh scripts/fetch-upstream.sh
 | 2026-12-26 | ibelick/skills | 301548b | 引入 create-design-md 并适配离线环境 |
 
 每次合并上游更新后，在上表加一行（日期、仓库、新提交、合了什么）。
+
+## 通用适配说明
+
+- 保留四个手动入口，计划与评审默认串行，缺少索引钩子时检查计划链接。
+- 保留非交互网页采集、快照原子替换、完整本地历史提取和独立输出目录。上游合并后运行 README 中的自检与测试。
