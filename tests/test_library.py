@@ -32,6 +32,34 @@ class Library(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "mismatch"):
                 check_skills.check(skill, row)
 
+    def test_principle_index(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            shutil.copytree(upstream.ROOT / "brain/principles", root / "brain/principles")
+            index = root / "brain/principles.md"
+            shutil.copyfile(upstream.ROOT / "brain/principles.md", index)
+            check_skills.check_principles(root)
+            original = index.read_text(encoding="utf-8")
+            index.write_text(original + "\n- [[principles/prove-it-works]]", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                check_skills.check_principles(root)
+            index.write_text(original, encoding="utf-8")
+            (root / "brain/principles/prove-it-works.md").unlink()
+            with self.assertRaises(FileNotFoundError):
+                check_skills.check_principles(root)
+
+    def test_reference_updates(self):
+        def fake_git(folder, command, *args):
+            if command == "ls-tree":
+                return b"present"
+            return args[0].encode() if "/architect/" in args[0] else b"same"
+
+        output = io.StringIO()
+        with patch.object(upstream, "git", fake_git), contextlib.redirect_stdout(output):
+            upstream.compare_extras(None, "old", "new", "cursor-plugins")
+        self.assertIn("plan", output.getvalue())
+        self.assertNotIn("reflect", output.getvalue())
+
     def test_status(self):
         self.assertEqual(upstream.classify(None, b"a", b"a"), "一致")
         self.assertEqual(upstream.classify(None, b"a", None), "本地适配")
