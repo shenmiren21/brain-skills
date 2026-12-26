@@ -1,6 +1,6 @@
 ---
 name: how
-description: Explain how something works in this codebase by exploring code and producing a clear architectural explanation. Optionally critique the architecture for issues.
+description: "解释代码、架构与调用流程。Explain how a subsystem works. Critique architecture only if requested. Use review for a diff."
 ---
 
 # How
@@ -10,7 +10,9 @@ Explore the codebase to answer "how does X work?" questions. Produce clear archi
 Two modes:
 
 1. **Explain** (default) — explore the codebase and produce a clear explanation
-2. **Critique** — explain first, then spawn multiple critics with different angles to independently identify architectural issues
+2. **Critique** — explain first, then review from multiple perspectives with different angles to independently identify architectural issues
+
+默认只读并顺序完成。下文角色表示不同检查视角，只有复杂且可拆分、宿主允许时才使用并行代理。缺少代理能力时自行分段完成，不声称独立复核。
 
 ## Explain Mode
 
@@ -28,7 +30,7 @@ Identify the scope. If it's ambiguous, make your best guess and state your inter
 **Assess complexity to decide the approach:**
 
 - **Simple** (a single module, a small utility, a narrow question like "how does function X work"): Skip explorer agents entirely. The explainer agent explores and explains in a single pass. Go directly to Step 2b.
-- **Complex** (a subsystem spanning multiple files/services, a cross-cutting feature, a full architectural overview): Spawn parallel explorer agents first, then hand off to the explainer. Go to Step 2a.
+- **Complex** (a subsystem spanning multiple files/services, a cross-cutting feature, a full architectural overview): Explore independent slices first, then hand off to the explainer. Go to Step 2a.
 
 When in doubt, lean toward the simple path — you can always spawn explorers if the explainer hits a wall.
 
@@ -42,7 +44,7 @@ Decompose the question into 2-4 parallel exploration angles. Each angle should c
 
 The right decomposition depends on the question — use your judgment. For narrow questions, 2 explorers is fine. For broad subsystems, use up to 4.
 
-Spawn all explorers in a single message:
+For each exploration angle:
 
 - 子 agent：通用型（当前工具的子 agent 机制；不支持时串行自己做）
 - `model`: 当前会话模型（不指定）
@@ -61,25 +63,11 @@ Then proceed to Step 3.
 
 ### Step 2b — Direct Explain (simple questions)
 
-Spawn a single Task subagent that explores and explains in one pass:
-
-- 子 agent：通用型（当前工具的子 agent 机制；不支持时串行自己做）
-- `model`: 当前会话模型（不指定）
-- `readonly`: `true`
-
-This agent does its own exploration (Glob, Grep, Read) and writes the explanation directly. Read `references/explainer-prompt.md` for the communication style and output format — the agent follows the same structure, it just doesn't have explorer findings as input.
-
-Proceed to Step 4.
+直接定位入口，追踪相关调用和测试，按 `references/explainer-prompt.md` 的格式说明结果。Proceed to Step 4.
 
 ### Step 3 — Synthesize (complex questions only)
 
-Once all explorers have returned, spawn a single Task subagent to synthesize their findings into one coherent explanation:
-
-- 子 agent：通用型（当前工具的子 agent 机制；不支持时串行自己做）
-- `model`: 当前会话模型（不指定）
-- `readonly`: `true`
-
-The explainer gets all explorers' findings and writes the human-facing explanation (see output format below). Read `references/explainer-prompt.md` for the full prompt template. The explainer reconciles overlapping findings, resolves contradictions, and weaves the separate slices into a unified picture.
+Synthesize the results directly. The explainer gets all explorers' findings and writes the human-facing explanation (see output format below). Read `references/explainer-prompt.md` for the full prompt template. The explainer reconciles overlapping findings, resolves contradictions, and weaves the separate slices into a unified picture.
 
 ### Step 4 — Present
 
@@ -109,7 +97,7 @@ Run the full explain flow above (Steps 1-4). You need to understand the architec
 
 ### Step 2 — Spawn Critics
 
-After the explanation is complete, spawn architectural critics. Launch all in a single message:
+After the explanation is complete, check these perspectives sequentially by default:
 
 | Subagent | 关注视角 |
 |----------|-------|
