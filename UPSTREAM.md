@@ -50,3 +50,5 @@ sh scripts/fetch-upstream.sh
   维护者要求移除（上游没有的不自加），LICENSE 用上游 MIT。
 - 全工具化（2026-12-26，维护者要求）：ruminate 提取脚本支持通用
   JSONL 与 md/txt 转录；hooks/ 通用脚本 + 各工具挂载说明。
+- ruminate 多工具适配（2026-12-26）：Codex rollout、Antigravity
+  transcript、dsh zstd 解压、auto 自动探测四工具记录目录。

@@ -20,13 +20,14 @@ Build a brain snapshot: `sh .agents/skills/meditate/scripts/snapshot.sh brain/ /
 
 Find the project conversation directory:
 
-对话记录目录由当前工具决定，先确认再用。提取脚本支持三种输入，
-自动识别，全工具通用：
-- Claude Code JSONL：`~/.claude/projects/-<cwd-with-dashes>/`
-- 通用 JSONL：每行 `{"role": "user|assistant", "content": "..."}`
-- Markdown/txt 转录：以 `[USER]`/`[ASSISTANT]` 或 `用户：`/`助手：` 分段
-反重力等工具先定位本机记录位置与格式；不是以上三种就先导出成
-转录文本再跑脚本，不要假设路径。
+技能一份、工具多个时，历史散在各工具目录。提取脚本填 `auto`
+自动探测本机并全挖，格式自动识别：
+- Claude Code：`~/.claude/projects/<项目>/*.jsonl`
+- Codex：`~/.codex/sessions/年/月/日/rollout-*.jsonl`
+- dsh：`~/.dsh/sessions/<项目>/<会话>/session.vN.jsonl.zstd`（需本机有 zstd）
+- Antigravity：`~/.gemini/antigravity/brain/<会话>/.system_generated/logs/transcript.jsonl`
+- 通用 JSONL `{"role","content"}` 与 md/txt 转录（[USER]/[ASSISTANT]）也认
+只挖单个目录就把目录路径传给脚本，不填 auto。
 
 挖出的内容可能含敏感信息，只留本地，不外发、不贴到公开仓库。
 
@@ -35,7 +36,7 @@ Find the project conversation directory:
 Run the extraction script to parse JSONL conversation files into readable text and split into batches:
 
 ```bash
-python3 .agents/skills/ruminate/scripts/extract-conversations.py "$CONV_DIR" "$OUT_DIR" --batches N
+python3 .agents/skills/ruminate/scripts/extract-conversations.py auto "$OUT_DIR" --batches N
 ```
 
 Choose N based on the number of conversations found: ~1 batch per 20 conversations, minimum 2, maximum 10.

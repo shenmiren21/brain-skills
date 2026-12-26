@@ -35,6 +35,21 @@ from datetime import date, datetime
 def extract_messages(fpath: str) -> list[str]:
     """Extract user and assistant text messages from a conversation file."""
     messages = []
+    if fpath.endswith(".zstd"):
+        import subprocess, tempfile
+        try:
+            raw = subprocess.run(["zstd", "-dc", fpath], capture_output=True, timeout=60)
+            if raw.returncode != 0:
+                return messages
+            with tempfile.NamedTemporaryFile("wb", suffix=".jsonl", delete=False) as tf:
+                tf.write(raw.stdout); tmp = tf.name
+            try:
+                return extract_messages(tmp)
+            finally:
+                os.unlink(tmp)
+        except (FileNotFoundError, subprocess.TimeoutExpired):
+            print(f"跳过 {fpath}：本机无 zstd 命令", file=sys.stderr)
+            return messages
     if fpath.endswith((".md", ".txt")):
         import re
         text = open(fpath).read()
@@ -53,6 +68,24 @@ def extract_messages(fpath: str) -> list[str]:
             except (json.JSONDecodeError, ValueError):
                 continue
 
+            # Codex rollout: {"type":"response_item","payload":{"type":"message","role":...,"content":[{"type":"output_text"/"input_text","text":...}]}}
+            payload = d.get("payload") if isinstance(d.get("payload"), dict) else {}
+            if payload.get("type") == "message" and payload.get("role") in ("user", "assistant"):
+                texts = [c.get("text", "") for c in payload.get("content", [])
+                         if isinstance(c, dict) and c.get("type") in ("input_text", "output_text", "text")]
+                t = "\n".join(x for x in texts if x).strip()
+                if len(t) > 10:
+                    tag = "USER" if payload["role"] == "user" else "ASSISTANT"
+                    messages.append(f"[{tag}]: {t[:3000 if tag=='USER' else 800]}")
+                continue
+            # Antigravity transcript: {"source": "USER_EXPLICIT"/"MODEL", "content": "...", ...}
+            src = str(d.get("source", ""))
+            if src and isinstance(d.get("content"), str):
+                t = d["content"].strip()
+                if len(t) > 10 and ("USER" in src or "MODEL" in src):
+                    tag = "USER" if "USER" in src else "ASSISTANT"
+                    messages.append(f"[{tag}]: {t[:3000 if tag=='USER' else 800]}")
+                continue
             # 通用 JSONL: {"role": ..., "content": ...}
             if d.get("role") in ("user", "assistant") and isinstance(d.get("content"), str):
                 t = d["content"].strip()
@@ -99,7 +132,8 @@ def main():
     parser = argparse.ArgumentParser(
         description="Extract messages from conversation files (Claude Code JSONL, generic role/content JSONL, or md/txt transcripts)."
     )
-    parser.add_argument("project_dir", help="Directory containing .jsonl conversation files")
+    parser.add_argument("project_dir", nargs="?", default="auto",
+                        help="记录目录；填 auto 自动探测本机 Claude/Codex/dsh/Antigravity")
     parser.add_argument("output_dir", help="Directory to write extracted conversations")
     parser.add_argument("--batches", type=int, default=5, help="Number of batch manifests (default: 5)")
     parser.add_argument("--from", dest="from_date", type=date.fromisoformat,
@@ -115,7 +149,30 @@ def main():
 
     # Find conversation files, applying size and date filters
     files = []
-    for f in glob.glob(f"{args.project_dir}/*.jsonl") + glob.glob(f"{args.project_dir}/*.md") + glob.glob(f"{args.project_dir}/*.txt"):
+    if args.project_dir == "auto":
+        home = os.path.expanduser("~")
+        roots = [
+            f"{home}/.claude/projects",
+            f"{home}/.codex/sessions",
+            f"{home}/.dsh/sessions",
+            f"{home}/.gemini/antigravity/brain",
+            f"{home}/.gemini/antigravity-ide/brain",
+        ]
+        patterns = ["**/*.jsonl", "**/*.jsonl.zstd", "**/transcript.jsonl"]
+        for r in roots:
+            if os.path.isdir(r):
+                found = []
+                for pat in patterns:
+                    found += glob.glob(f"{r}/{pat}", recursive=True)
+                print(f"探测 {r}: {len(found)} 个记录文件", file=sys.stderr)
+                files += found
+    else:
+        files = (glob.glob(f"{args.project_dir}/**/*.jsonl", recursive=True)
+                 + glob.glob(f"{args.project_dir}/**/*.jsonl.zstd", recursive=True)
+                 + glob.glob(f"{args.project_dir}/*.md")
+                 + glob.glob(f"{args.project_dir}/*.txt"))
+    files = list(dict.fromkeys(files))
+    for f in list(files):
         if os.path.getsize(f) < args.min_size:
             continue
         if args.from_date or args.to_date:
@@ -140,7 +197,7 @@ def main():
     # Extract messages
     extracted = []
     for idx, fpath in enumerate(files):
-        fname = os.path.splitext(os.path.basename(fpath))[0]
+        fname = os.path.splitext(os.path.basename(fpath).replace(".jsonl.zstd", ""))[0]
         out_path = f"{args.output_dir}/{idx:03d}_{fname}.txt"
         messages = extract_messages(fpath)
         if messages:
