@@ -43,8 +43,10 @@ python -X utf8 scripts/upstream.py --offline
 
 ## 融入现有技能的参考内容
 
-- cursor/plugins 的 pstack/skills/architect 和 correct 仅作为 plan、reflect 的方法来源。上游变动时提示人工复核，不创建同名目录。保留只读诊断和无 arena 依赖的方案比较。why 保留上游手动标记与 MIT 声明，适配为中文只读溯源。
+- cursor/plugins 的 pstack/skills/architect、correct 和 interrogate 分别作为 plan、reflect、review 的方法来源。上游变动时提示人工复核，不创建同名目录。保留只读诊断和无 arena 依赖的方案比较。why 保留上游手动标记与 MIT 声明，适配为中文只读溯源。
 - poteto/brainmaxxing 的六条原则以中文摘要写在 brain/principles/，该目录附上游 MIT 许可。scripts/upstream.py 的 PRINCIPLES 登记文件名，逐个对比原文、当前摘要和新版。保留原有 encode-lessons-in-structure。自动对比范围不含用户自行添加的知识条目。
+
+- review 吸收 interrogate 的反证和复验流程。默认单人只读执行，不引入 arena 依赖。可核查的静态结论与实际运行结果分开报告。
 
 ## 同步记录
 
