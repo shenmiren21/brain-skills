@@ -243,25 +243,6 @@ function digestMarkdown(d) {
   ].join('\n')
 }
 
-// A consent banner covers the page in every screenshot: accept it once, if one is obvious
-const CONSENT = `(() => {
-  // any language: accept first, else reject (either clears the banner), else hide it
-  const accept = /^(accept|allow|agree|i agree|got it|ok|okay|accepter|tout accepter|j'accepte|autoriser|d'accord|akzeptieren|alle akzeptieren|zustimmen|einverstanden|aceptar|acepto|accetta|accetto|aceitar|accepteren|akkoord|godkänn|hyväksy)\\b/i
-  const reject = /^(reject|decline|deny|refuser|tout refuser|ablehnen|alle ablehnen|rechazar|rifiuta|rejeitar|weigeren)\\b/i
-  const btns = [...document.querySelectorAll('button, a[role=button], [role=button], input[type=button], input[type=submit]')]
-    .filter((el) => el.getBoundingClientRect().width > 0)
-    .map((el) => ({ el, t: (el.textContent || el.value || '').trim().replace(/\\s+/g, ' ') }))
-    .filter((b) => b.t.length <= 40)
-  const b = btns.find((b) => accept.test(b.t)) || btns.find((b) => reject.test(b.t))
-  if (b) { b.el.click(); return b.t }
-  const banners = [...document.querySelectorAll('body *')].filter((el) => {
-    const cs = getComputedStyle(el)
-    return (cs.position === 'fixed' || cs.position === 'sticky') && /cookie|consent|gdpr|rgpd|privacy|datenschutz|confidentialit/i.test(el.textContent || '') && el.getBoundingClientRect().height > 40 && el.getBoundingClientRect().top > 60
-  })
-  banners.forEach((el) => el.style.setProperty('display', 'none', 'important'))
-  return banners.length ? 'hid a consent banner' : ''
-})()`
-
 // The first screen's actions, at rest and hovered: states the digest can only list
 async function hoverShots(send, out) {
   await evaluate(send, 'scrollTo(0, 0)')
@@ -364,11 +345,6 @@ async function site(url, out) {
     await viewport(send, 1440, 900)
     await go(send, events, url)
     await sleep(2500)
-    const consent = await evaluate(send, CONSENT)
-    if (consent) {
-      await sleep(800)
-      await evaluate(send, 'document.activeElement?.blur?.()') // a closed banner hands focus to the page: no stray ring in the shots
-    }
     const height = await evaluate(send, SETTLE)
     const files = []
     const slices = Math.min(8, Math.ceil(height / 900))
@@ -393,7 +369,6 @@ async function site(url, out) {
       files.push(f)
     }
     console.log(md)
-    if (consent) console.log(`\nClicked "${consent}" on a consent banner before capturing.`)
     if (hovers.length) console.log('\nHover, before and after (element · its transition):\n' + hovers.join('\n'))
     console.log(`\nScreens (${height}px desktop page; ${slices} slices of 900px${height > slices * 900 ? ', rest not captured' : ''}):\n` + files.join('\n'))
     console.log(`Digest: ${join(out, 'digest.json')}`)
