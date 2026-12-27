@@ -17,7 +17,7 @@
 sh scripts/fetch-upstream.sh
 ```
 
-脚本把四个上游仓库拉到 `.upstream-cache/`（已 gitignore，不提交），
+脚本把三个上游仓库拉到 `.upstream-cache/`（已 gitignore，不提交），
 逐个 skill 与本地 `skills/` 对比，报告哪些一致、哪些有差异。
 差异 = 本地改造 + 上游新更新；逐文件 `diff -u` 看清哪部分是上游新增，
 只合并上游新增，保留下面的本地改造。
@@ -27,7 +27,7 @@ sh scripts/fetch-upstream.sh
 - 不自动搜索/安装外部 skill：只报告缺口，用户批准才装（plan、review）。
 - 不写死某个工具的专属工具名和模型 ID：写意图 + 降级方式（全部）。
 - 不假设对话记录位置/格式；挖出内容只留本地（ruminate）。
-- skills 路径全库统一 `.agents/skills/`（2026-12-26 由 .agent 统一）；verify 生成器输出 `.agents/skills/verify-<app>/`、功能地图 `references/features/`，对齐已有 verify-cms 结构。
+- 通用技能从宿主解析实际安装位置，项目技能位于 `.agents/skills/`；verify 生成器输出 `.agents/skills/verify-<app>/`、功能地图 `references/features/`，对齐已有 verify-cms 结构。
 - verify 双技能保留上游 `disable-model-invocation: true`（手动触发）、功能地图示例和 maintain 完整流程；本地只加凭据只记名、隔离实例、证据分层、修复二测、shell/绝对路径规矩。
 - 本地新增：`brain/` 骨架、README、本文件、scripts/，上游更新不碰。
 - 通用玩法（2026-12-26）：how/plan/review/brain 文末「本地规矩」节，源自 Google 官方 70 条指南筛选，合并上游时保留。

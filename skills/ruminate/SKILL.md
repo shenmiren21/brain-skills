@@ -14,11 +14,14 @@ Mine conversation history for brain-worthy knowledge that was never captured. Co
 
 ### 1. Read the brain
 
-Build a brain snapshot: `sh .agents/skills/meditate/scripts/snapshot.sh brain/ /tmp/brain-snapshot-ruminate.md`. Pass the snapshot path to each analysis agent. This avoids loading the full brain into the ruminate orchestrator's context.
+Read the active project's brain/index.md and relevant linked notes. If absent,
+start with an empty topic list. No other skill is required. Keep project-specific
+findings scoped to their source project.
 
 ### 2. Locate conversations
 
-Find the project conversation directory:
+Use the requested transcript directory as SOURCE. Use auto only for an
+explicit cross-project search. If scope is unclear, confirm it before extraction.
 
 One skill set, many tools: history is scattered across tool dirs.
 Pass `auto` to the extraction script to probe this machine and mine
@@ -34,17 +37,19 @@ Mined content may contain secrets: keep it local, never publish it.
 
 ### 3. Extract conversations
 
-Run the extraction script to parse JSONL conversation files into readable text and split into batches:
+Resolve SKILL_DIR from this loaded SKILL.md, independent of the working
+directory. Create a new empty OUT_DIR via Python tempfile.mkdtemp(). Substitute
+absolute paths below (Python 3.9+, Windows: py -3). Stop on extraction failure.
 
 ```bash
-python3 .agents/skills/ruminate/scripts/extract-conversations.py auto "$OUT_DIR" --batches N
+python3 "$SKILL_DIR/scripts/extract-conversations.py" "$SOURCE" "$OUT_DIR" --batches N
 ```
 
 Choose N based on the number of conversations found: ~1 batch per 20 conversations, minimum 2, maximum 10.
 
 ### 4. Spawn analysis team
 
-Spawn N analysis agents (one per batch) in parallel if the tool supports subagents; otherwise process batches sequentially. Do not hardcode model IDs; use the current session model.
+Use only manifests actually produced. If none exist, report no matches and clean up. Spawn one analysis agent per manifest in parallel if the tool supports subagents; otherwise process batches sequentially. Do not hardcode model IDs; use the current session model.
 
 Each agent's prompt should include:
 
@@ -88,11 +93,7 @@ Apply only the changes the user approves. Follow brain writing conventions:
 
 ### 7. Clean up
 
-Remove the temporary extraction directory:
-
-```bash
-rm -rf "$OUT_DIR"
-```
+On every exit remove only the temporary directory created for this run. Never remove the source directory.
 
 ## Guidelines
 

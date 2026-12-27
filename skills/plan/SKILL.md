@@ -44,7 +44,7 @@ Frame questions with concrete options. If the request is already clear, confirm 
 
 ## Step 3 — Explore Context with Subagents
 
-**Always** delegate exploration to subagents via the `Task` tool. Never do large-scale codebase exploration in the main context.
+Prefer delegated exploration when available. Keep exploration results concise.
 
 Dispatch exploration subagents (if the tool supports them; else explore in sections yourself) to:
 - Read existing code in affected areas
@@ -56,7 +56,7 @@ Run multiple agents in parallel when investigating independent areas.
 
 ## Step 4 — Gather Domain Skills
 
-Check installed skills (`.agents/skills/`) for any that match the plan's domain. **Invoke matched skills** — read their output and incorporate domain guidance into the plan.
+Check the host’s installed skill list and project-local `.agents/skills/` for any that match the plan's domain. **Invoke matched skills** — read their output and incorporate domain guidance into the plan.
 
 If the plan touches a domain installed skills do **not** cover: report the gap and candidate skill source/maintainer/license only; **never auto-search or install external skills** (supply-chain risk); install only after explicit user approval, and record what was installed.
 
@@ -113,7 +113,7 @@ Each phase file must include:
 
 Order phases per the sequencing principle: infrastructure and shared types first, features after. Each phase should be independently shippable.
 
-**Skill changes:** If a phase involves creating or updating a skill (any file in `.agents/skills/` or `.agents/skills/`), the phase must instruct the implementer to follow the skill format conventions in this repo (frontmatter name/description + body) during that phase.
+**Skill changes:** If a phase involves creating or updating a skill (a project-local or globally installed skill), the phase must instruct the implementer to follow the skill format conventions in this repo (frontmatter name/description + body) during that phase.
 
 ### Redesign check
 
@@ -148,7 +148,7 @@ Per prove-it-works: "it compiles" is not verification. Every phase must describe
 
 Update `brain/plans/index.md` with a wikilink to the new plan's overview.
 
-Update `brain/index.md` yourself when you add or remove brain files — there is no auto-index hook in this repo; the index is maintained by whichever skill touches brain/.
+After adding or removing notes, verify brain/index.md. Maintain it manually if the optional hook did not update it.
 
 ## Step 8 — Present to User
 

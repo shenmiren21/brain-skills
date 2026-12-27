@@ -1,14 +1,19 @@
 #!/bin/sh
-# 通用版：重建 brain/index.md（列出 brain 下所有 md 及首行标题）。
-# 用法：sh hooks/auto-index-brain.sh [brain目录，默认 ./brain]
-BRAIN="${1:-brain}"
-[ -d "$BRAIN" ] || exit 0
-OUT="$BRAIN/index.md"
+# Rebuild only the root index. Preserve nested index entries.
+set -eu
+brain=${1:-brain}
+[ -d "$brain" ] || exit 0
+cd "$brain"
+tmp=$(mktemp -d .brain-index.XXXXXXXX)
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+find . -type f -name '*.md' ! -path './index.md' > "$tmp/files"
+LC_ALL=C sort "$tmp/files" > "$tmp/sorted"
 {
-  echo "# Brain Index"
-  echo
-  find "$BRAIN" -name "*.md" ! -name "index.md" | sort | while read -r f; do
-    title=$(grep -m1 "^# " "$f" | sed 's/^# //')
-    echo "- ${f#$BRAIN/}${title:+ — $title}"
-  done
-} > "$OUT.tmp" && mv "$OUT.tmp" "$OUT"
+  printf '# Brain Index\n\n'
+  while IFS= read -r file; do
+    title=$(sed -n '/^# /{s/^# //;p;q;}' "$file")
+    printf '%s%s%s\n' "- " "${file#./}" "${title:+ — $title}"
+  done < "$tmp/sorted"
+} > "$tmp/index"
+mv "$tmp/index" index.md

@@ -57,4 +57,11 @@ Agent Skills 的工具，不写死模型、不写死某个工具的专属工具�
 | 数字带口径、生成稿人工核数 | `review` |
 | 记忆可导出、导入先对照测试、私人档案本地 | `brain` |
 | 复述目标、目标大胆验收收紧、少做无证据互审、empirical、先补词汇（poteto 经验清单，2026-12-26） | `plan` / `review` / `how` |
-| 多智能体 + skills 点名触发 | 全部（verify 双技能手动触发） |
+| 多智能体 + skills 点名触发 | 全部（why 和 verify 双技能手动触发） |
+
+## 运行与回归测试
+
+- 保持 10 个独立技能和 2 个可选 [Hook](hooks/README.md)。项目根目录用于定位 brain，技能目录从宿主实际加载的 SKILL.md 定位。
+- meditate 和 ruminate 使用 Python 3.9+，Windows 可用 `py -3`。快照可直接运行 snapshot.py，原 snapshot.sh 入口需要 sh 和 python3。两个 Hook 与上游同步脚本仍需 POSIX shell（Windows 可用 Git Bash）。
+- ruminate 优先指定会话目录。明确需要跨项目查找时才用 auto。日期按本地文件修改时间计算，默认忽略小于 500 字节的文件。每次使用新的空输出目录。
+- 在仓库根目录运行 `python3 -B -m unittest discover -s tests -v`。测试只用临时项目、模拟会话与离线上游，不读取真实历史。缺少 sh 时跳过 Shell 用例。

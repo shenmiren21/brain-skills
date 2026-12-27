@@ -12,18 +12,29 @@ description: >-
 
 ## Process
 
-### 1. Build snapshots
+### 1. Prepare the project and build snapshots
+
+Resolve PROJECT_ROOT from the active workspace and SKILL_DIR from this loaded
+SKILL.md, even when installed globally. Use absolute paths. Before snapshotting,
+create missing project brain/{plans,codebase,principles} directories and missing
+brain/index.md and brain/principles.md with headings. Preserve existing files.
+Create RUN_DIR with Python tempfile.mkdtemp() outside both sources, unique to this run.
+Set SKILLS_ROOT to the installed skills collection containing this skill. If only
+this skill is accessible, use SKILL_DIR and report the limited review scope.
+Use Python 3.9+ (Windows: py -3). Substitute the resolved paths below.
 
 ```bash
-sh .agents/skills/meditate/scripts/snapshot.sh brain/ /tmp/brain-snapshot.md
-sh .agents/skills/meditate/scripts/snapshot.sh .agents/skills/ /tmp/skills-snapshot.md
+python3 "$SKILL_DIR/scripts/snapshot.py" "$PROJECT_ROOT/brain" "$RUN_DIR/brain-snapshot.md"
+python3 "$SKILL_DIR/scripts/snapshot.py" "$SKILLS_ROOT" "$RUN_DIR/skills-snapshot.md"
 ```
+
+Stop on failure. Pass actual snapshot paths to reviewers. Remove only this run’s temporary directory on exit, including early exits.
 
 Files are delimited with `=== path/to/file.md ===` headers. Also locate the tool's auto-memory directory if it has one (path depends on the tool; skip if none).
 
 ### 2. Auditor (blocking — its report feeds step 3)
 
-Spawn a general-purpose subagent (or run the audit yourself in sections if subagents are unavailable). See `references/agents.md` for the full prompt spec. If `brain/` is missing in this project, create the skeleton first (see brain skill Install Model). Inputs: brain snapshot, auto-memory path (if any), project instruction file path (AGENTS.md / GEMINI.md / CLAUDE.md, whichever exists).
+Spawn a general-purpose subagent (or run the audit yourself in sections if subagents are unavailable). See `references/agents.md` for the full prompt spec. Inputs: brain snapshot, auto-memory path (if any), project instruction file path (AGENTS.md / GEMINI.md / CLAUDE.md, whichever exists).
 
 Audits brain notes, the project instruction file, and auto-memory for staleness, redundancy, low-value content, verbosity, and orphans. Returns a categorized report.
 

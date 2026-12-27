@@ -42,7 +42,7 @@ Codebase knowledge, principles, gotchas — anything that informs future session
 - Group in directories with index files using `[[wikilinks]]`.
 - No inlined content in index files.
 
-### Skill improvements (`.agents/skills/<skill>/`)
+### Skill improvements (resolve the installed skill directory from its SKILL.md)
 
 If a learning is about how a specific skill works — its process, prompts, or edge cases — update the skill directly.
 

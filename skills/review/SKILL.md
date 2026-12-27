@@ -41,7 +41,7 @@ Run multiple agents in parallel when investigating independent areas.
 
 ## Step 4 — Gather Domain Skills
 
-Check installed skills (`.agents/skills/`) for any that match the review's domain.
+Check the host’s installed skill list and project-local `.agents/skills/` for any that match the review's domain.
 
 **Invoke matched skills now** — read their output and use domain guidance to inform your review.
 

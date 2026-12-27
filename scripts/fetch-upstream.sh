@@ -18,16 +18,21 @@ fetch() { # $1=目录名 $2=仓库URL
 
 fetch brainmaxxing https://github.com/poteto/brainmaxxing
 fetch how https://github.com/poteto/how
-fetch ibelick-skills https://github.com/ibelick/skills
 fetch cursor-plugins https://github.com/cursor/plugins
 echo
 
 compare() { # $1=skill名 $2=上游路径
-  if diff -rq "$2" "skills/$1" >/dev/null 2>&1; then
+  if [ ! -f "$2/SKILL.md" ] || [ ! -f "skills/$1/SKILL.md" ]; then
+    echo "$1: 缺少本地或上游 SKILL.md，无法对比" >&2
+    return 2
+  fi
+  if report=$(diff -rq "$2" "skills/$1"); then
     echo "$1: 与上游一致"
   else
-    echo "$1: 有差异（本地改造和/或上游更新，逐文件看：diff -u $2/SKILL.md skills/$1/SKILL.md）"
-    diff -rq "$2" "skills/$1" | sed 's/^/    /' || true
+    status=$?
+    [ "$status" -eq 1 ] || return "$status"
+    echo "$1: 有差异（diff -u $2/SKILL.md skills/$1/SKILL.md）"
+    printf '%s\n' "$report"
   fi
 }
 
@@ -35,7 +40,7 @@ for s in brain meditate plan reflect review ruminate; do
   compare "$s" "$CACHE/brainmaxxing/.agents/skills/$s"
 done
 compare how "$CACHE/how/skills/how"
-compare extract-taste "$CACHE/ibelick-skills/skills/extract-taste"
+compare why "$CACHE/cursor-plugins/pstack/skills/why"
 compare create-verification-skill "$CACHE/cursor-plugins/pstack/skills/create-verification-skill"
 compare maintain-verification-skill "$CACHE/cursor-plugins/pstack/skills/maintain-verification-skill"
 
