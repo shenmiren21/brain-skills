@@ -14,6 +14,7 @@ Agent Skills 的工具，不写死模型、不写死某个工具的专属工具�
 | `plan` | 中大型任务分阶段计划，写到 `brain/plans/`，只计划不实现 |
 | `review` | 基于 `brain/principles.md` 的原则对照评审，默认只评审不改代码 |
 | `how` | 解释代码库架构；复杂问题派探索子 agent，可选多视角 critic 评审 |
+| `why` | 查设计原因：从 commit 与 PR 记录答为什么这么定，引用原话、标推断（手动触发） |
 | `create-verification-skill` | 给项目生成专属 verify 技能：功能地图 + 实跑证据（手动触发） |
 | `maintain-verification-skill` | 维护 verify 技能与功能地图：对账、实跑、只出已证明的修正（手动触发） |
 

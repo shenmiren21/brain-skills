@@ -9,7 +9,7 @@
 |---|---|---|---|
 | brain / meditate / plan / reflect / review / ruminate | [poteto/brainmaxxing](https://github.com/poteto/brainmaxxing)（Lauren Tan） | `.agents/skills/<skill>/` | MIT |
 | how | [poteto/how](https://github.com/poteto/how)（Lauren Tan） | `skills/how/` | MIT |
-| create-verification-skill / maintain-verification-skill | [cursor/plugins](https://github.com/cursor/plugins)（Lauren Tan / poteto，pstack） | `pstack/skills/<skill>/` | MIT |
+| create-verification-skill / maintain-verification-skill / why | [cursor/plugins](https://github.com/cursor/plugins)（Lauren Tan / poteto，pstack） | `pstack/skills/<skill>/` | MIT |
 
 ## 拉取更新
 
@@ -40,6 +40,7 @@ sh scripts/fetch-upstream.sh
 | 2026-12-25 | poteto/brainmaxxing | ec4d8e4 | 首次登记；brain/reflect 与上游一致，plan/review/ruminate 差异为本地改造 |
 | 2026-12-25 | poteto/how | b1ef429 | 首次登记；差异为本地改造 |
 | 2026-12-26 | cursor/plugins | 3f7f415 | verify 双技能入库；上游骨架全保留，差异为本地规矩适配 |
+| 2026-12-27 | cursor/plugins | main | why 入库；上游原文照收，手动触发保留 |
 
 每次合并上游更新后，在上表加一行（日期、仓库、新提交、合了什么）。
 
