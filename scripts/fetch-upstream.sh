@@ -16,9 +16,11 @@ fetch() { # $1=目录名 $2=仓库URL
   echo "$1 @ $(git -C "$CACHE/$1" rev-parse --short HEAD) ($(git -C "$CACHE/$1" log -1 --format=%cs))"
 }
 
-fetch brainmaxxing https://github.com/poteto/brainmaxxing
-fetch how https://github.com/poteto/how
-fetch cursor-plugins https://github.com/cursor/plugins
+if [ "${1:-}" != "--offline" ]; then
+  fetch brainmaxxing https://github.com/poteto/brainmaxxing
+  fetch how https://github.com/poteto/how
+  fetch cursor-plugins https://github.com/cursor/plugins
+fi
 echo
 
 compare() { # $1=skill名 $2=上游路径

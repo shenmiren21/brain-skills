@@ -53,3 +53,8 @@ sh scripts/fetch-upstream.sh
   transcript、dsh zstd 解压、auto 自动探测四工具记录目录。
 - extract-taste 已删除（2026-12-26，维护者判断用处不大）；
   仓库现为 poteto 三库的 9 个技能。
+
+## 后续合并需保留
+
+中文意图提示、三个手动入口、项目隔离、检查前移、故障注入与双平台 Hook。
+离线对比已有缓存可运行 `sh scripts/fetch-upstream.sh --offline`。

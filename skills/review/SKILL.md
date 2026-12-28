@@ -1,12 +1,11 @@
 ---
 name: review
-description: >-
-  Principle-grounded review of code changes, PRs, or plans. Use when asked to review, critique,
-  or assess quality of work — "review", "review this", "code review", "check this".
+description: "Principle-grounded review of code changes, PRs, or plans. Use when asked to review, critique, or assess quality of work — \"review\", \"review this\", \"code review\", \"check this\". 审查代码。"
 ---
 
-
 # Review
+
+Review without editing unless asked. For each significant defect cite the location, trigger, impact, missing guard and earliest reliable check. Distinguish observed failures from hypotheses. Flag tests that would pass with the bug present.
 
 Thorough review grounded in project principles. Review only by default, no code changes; if the user explicitly says fix it too, fix directly.
 
@@ -14,9 +13,7 @@ Thorough review grounded in project principles. Review only by default, no code 
 
 ## Step 1 — Load Principles
 
-Read `brain/principles.md`. Follow every `[[wikilink]]` and read each linked principle file. These principles govern review judgments — refer back to them when evaluating issues.
-
-Read `brain/principles.md` and its wikilinks (never restate principles from memory — they change).
+Read the project's mandatory rules once, then follow only applicable links in brain/principles.md. If absent, use available project guidance and state any gaps.
 
 ## Step 2 — Determine Scope
 
@@ -30,7 +27,7 @@ Auto-detect review mode from change size:
 
 For **SMALL CHANGE** reviews, read files directly in the main context — delegation overhead exceeds the cost of reading a few files.
 
-For **BIG CHANGE** reviews, delegate exploration to subagents via the `Task` tool.
+For **BIG CHANGE** reviews, delegate independent investigations only when available and worthwhile.
 
 Dispatch exploration subagents (if supported; else explore in sections yourself) to:
 - Read the code or plan under review
@@ -43,7 +40,7 @@ Run multiple agents in parallel when investigating independent areas.
 
 Check the host’s installed skill list and project-local `.agents/skills/` for any that match the review's domain.
 
-**Invoke matched skills now** — read their output and use domain guidance to inform your review.
+Use only relevant guidance allowed for this task. Never recursively invoke this skill, chain unrelated skills or auto-run manual-only skills. Continue independently when no match exists.
 
 For domains not covered by installed skills: only report the gap — **do not automatically search for or install external skills** (supply-chain risk); install only after the user explicitly approves, and record what was installed.
 

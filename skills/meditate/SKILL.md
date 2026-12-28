@@ -1,12 +1,11 @@
 ---
 name: meditate
-description: >-
-  Audit and evolve the brain vault — prune outdated content, discover cross-cutting principles,
-  review skills for structural encoding opportunities. Triggers: "meditate", "audit the brain".
+description: "Audit and evolve the brain vault — prune outdated content, discover cross-cutting principles, review skills for structural encoding opportunities. Triggers: \"meditate\", \"audit the brain\". 审计知识库。"
 ---
 
-
 # Meditate
+
+Run for a requested vault audit, not on routine task completion. Identify rules already enforced by checks, stale claims and duplicates. Preserve rationale and verify links before pruning. Propose an executable check for recurring failures. Keep shared skill edits and bulk rewrites on a tested branch. Require explicit approval for global replacement, irreversible deletion or publication.
 
 **Quality bar:** A note earns its place by being **high-signal** (the model would reliably get this wrong without it), **high-frequency** (comes up in most sessions or most tasks of a type), or **high-impact** (getting it wrong causes significant damage or wasted work). Everything else is noise. A lean, precise brain outperforms a comprehensive but bloated one.
 
@@ -55,11 +54,11 @@ Present the user with a consolidated summary. See `references/agents.md` for the
 
 ### 5. Route skill-specific learnings
 
-Check all reports for findings that belong in skill files, not `brain/`. Update the skill's SKILL.md or references/ directly. Read the skill first to avoid duplication.
+Check all reports for findings that belong in skill files, not `brain/`. Propose a scoped change in the skill source repository. Read the skill first to avoid duplication.
 
 ### 6. Apply changes
 
-Apply all changes directly. The user reviews the diff.
+Apply recoverable single-note changes in the active project only. Stage bulk changes on a branch. Report the diff. Treat external memory and global instructions as read-only.
 
 - **Outdated notes**: Update or delete
 - **Redundant notes**: Merge into the stronger note, delete the weaker
@@ -69,8 +68,8 @@ Apply all changes directly. The user reviews the diff.
 - **Tensions**: Reword to clarify boundaries
 - **New principles**: Only from the distillation section, only if genuinely independent. Write brain files and update `brain/principles.md`
 - **Merge principles**: Look for principles that are subsets or specific applications of each other — merge the narrower into the broader
-- **Project instruction file issues**: Rewrite or delete
-- **Stale memories**: Delete or rewrite
+- **Project instruction file issues**: Propose a reviewed patch
+- **Stale memories**: Report suggested corrections only
 
 ### 7. Housekeep
 

@@ -1,12 +1,11 @@
 ---
 name: brain
-description: >-
-  Read/write brain files (Obsidian vault at brain/). Use for any task that persists knowledge —
-  reflection, planning, or direct edits. Triggers: brain/ modifications, "add to brain".
+description: "Read/write brain files (Obsidian vault at brain/). Use for any task that persists knowledge — reflection, planning, or direct edits. Triggers: brain/ modifications, \"add to brain\". 记录项目知识。"
 ---
 
-
 # Brain
+
+Read the active project index, then only the matching topic index and notes. Keep transient task details in plans. Store durable project facts once, with source and date when volatile. Prefer a check for enforceable invariants. Never mix projects. Keep shared skill edits and bulk rewrites on a tested branch. Require explicit approval for global replacement, irreversible deletion or publication.
 
 Persistent memory across sessions. Obsidian vault at `brain/`.
 
@@ -70,7 +69,7 @@ Ask: "Would I include this in a prompt for a *different* task?"
 
 - **Yes** -> write to `brain/`. It's durable knowledge.
 - **No, it's plan-specific** -> update the plan's docs instead.
-- **No, it's a skill issue** -> update the skill file directly.
+- **No, it's a skill issue** -> propose a patch in its source repository.
 - **No, it needs follow-up work** -> file a todo.
 
 ## Maintenance

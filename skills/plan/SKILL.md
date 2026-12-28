@@ -1,13 +1,11 @@
 ---
 name: plan
-description: >-
-  Break down medium-to-large tasks into phased plans in brain/plans/. Planning only — does not
-  implement. Use for new features, multi-file refactors, or architectural changes — not small
-  fixes. Triggers: "plan this", "break this down".
+description: "Break down medium-to-large tasks into phased plans in brain/plans/. Planning only — does not implement. Use for new features, multi-file refactors, or architectural changes — not small fixes. Triggers: \"plan this\", \"break this down\". 制定实施计划。"
 ---
 
-
 # Plan
+
+Return a plan only. Skip ceremony for trivial edits. For each material risk identify the smallest safe change, affected paths, earliest reliable check, observable failure, recovery and acceptance evidence. Leave execution to the implementer.
 
 Produce implementation plans grounded in project principles. Write plans to `brain/plans/`. The deliverable is the plan itself; do not change code after writing the plan (scope constraint, not a stop-and-wait).
 
@@ -28,9 +26,7 @@ Tell the user this task doesn't need a plan and suggest implementing directly wi
 
 ## Step 1 — Load Principles
 
-If `brain/` is missing in this project, create the skeleton first (see brain skill Install Model). Read `brain/principles.md`. Follow every `[[wikilink]]` and read each linked principle file. These principles govern all plan decisions — refer back to them throughout.
-
-Read `brain/principles.md` and its wikilinks (never restate principles from memory — they change).
+If `brain/` is missing in this project, create the skeleton first (create index.md, principles.md and the plans/, principles/, codebase/ directories under brain/). Read the project's mandatory rules once, then follow only applicable links in brain/principles.md. If absent, use available project guidance and state any gaps.
 
 ## Step 2 — Define Scope and Constraints
 
@@ -56,7 +52,7 @@ Run multiple agents in parallel when investigating independent areas.
 
 ## Step 4 — Gather Domain Skills
 
-Check the host’s installed skill list and project-local `.agents/skills/` for any that match the plan's domain. **Invoke matched skills** — read their output and incorporate domain guidance into the plan.
+Check the host’s installed skill list and project-local `.agents/skills/` for any that match the plan's domain. Use only relevant guidance allowed for this task. Never recursively invoke this skill, chain unrelated skills or auto-run manual-only skills. Continue independently when no match exists.
 
 If the plan touches a domain installed skills do **not** cover: report the gap and candidate skill source/maintainer/license only; **never auto-search or install external skills** (supply-chain risk); install only after explicit user approval, and record what was installed.
 
@@ -72,7 +68,7 @@ Create the plan directory and files manually:
 
 - **1 function/type + tests** per phase, or **1 bug fix** — not "one file" or "one component" (too variable)
 - **Max 2-3 files touched** per phase when possible
-- **Prefer 8-10 small phases** over 3-4 large ones — small phases keep future options open
+- Use the fewest independently verifiable phases that address the risk.
 - If a phase lists >5 test cases or >3 functions, split it
 
 For small plans, a single file at `brain/plans/NN-plan-name.md` is fine.
@@ -120,7 +116,7 @@ Order phases per the sequencing principle: infrastructure and shared types first
 For changes touching existing code, apply redesign-from-first-principles:
 > "If we were building this from scratch with this requirement, what would we build?"
 
-Don't bolt changes onto existing designs — redesign holistically.
+Prefer a focused change. Justify broader redesign with concrete constraints.
 
 ### Alternatives check
 

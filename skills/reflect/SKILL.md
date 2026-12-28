@@ -1,19 +1,17 @@
 ---
 name: reflect
-description: >-
-  Reflect on the conversation and update the brain. Use when wrapping up, after mistakes
-  or corrections, or when significant codebase knowledge was gained. Triggers: "reflect",
-  "remember this".
+description: "Reflect on the conversation and update the brain. Use when wrapping up, after mistakes or corrections, or when significant codebase knowledge was gained. Triggers: \"reflect\", \"remember this\". 复盘本次会话。"
 ---
 
-
 # Reflect
+
+Use this session only. Skip duplicate or trivial lessons. For a correction identify the escaped invariant and prefer a type, constraint, lint rule or focused test. If implementing, show the same check failing for the intended reason before the fix and passing after. If already fixed, use an isolated copy for a safe negative control or report missing proof. Never revert user edits. Keep shared skill edits and bulk rewrites on a tested branch. Require explicit approval for global replacement, irreversible deletion or publication.
 
 Review the conversation and persist learnings — to `brain/`, to skill files, or as structural enforcement.
 
 ## Process
 
-1. If `brain/` is missing in this project, create the skeleton first (see brain skill Install Model). **Read `brain/index.md`** to understand what notes already exist
+1. If `brain/` is missing in this project, create the skeleton first (create index.md, principles.md and the plans/, principles/, codebase/ directories under brain/). **Read `brain/index.md`** to understand what notes already exist
 2. **Scan the conversation** for:
    - Mistakes made and corrections received
    - User preferences and workflow patterns
@@ -36,7 +34,7 @@ Before routing a learning to `brain/`, ask: can this be a lint rule, script, met
 
 ### Brain files (`brain/`)
 
-Codebase knowledge, principles, gotchas — anything that informs future sessions. This is the default destination. Use the `brain` skill for writing conventions.
+Codebase knowledge, principles, gotchas — anything that informs future sessions. This is the default destination. Use these local conventions even if the brain skill is unavailable.
 
 - One topic per file. File name = topic slug.
 - Group in directories with index files using `[[wikilinks]]`.
@@ -44,7 +42,7 @@ Codebase knowledge, principles, gotchas — anything that informs future session
 
 ### Skill improvements (resolve the installed skill directory from its SKILL.md)
 
-If a learning is about how a specific skill works — its process, prompts, or edge cases — update the skill directly.
+If a learning is about how a specific skill works — its process, prompts, or edge cases — propose a scoped patch against its source repository.
 
 ### Backlog items
 

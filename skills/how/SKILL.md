@@ -1,10 +1,11 @@
 ---
 name: how
-description: Explain how something works in this codebase by exploring code and producing a clear architectural explanation. Optionally critique the architecture for issues.
+description: "Explain how something works in this codebase by exploring code and producing a clear architectural explanation. Optionally critique the architecture for issues. 解释运行流程。"
 ---
 
-
 # How
+
+Answer runtime questions from targeted symbols and call sites. Stop when the path is supported. Skip delegation for narrow questions. State unknowns and suggest why only for historical rationale.
 
 Explore the codebase to answer "how does X work?" questions. Produce clear architectural explanations at the level of a senior engineer onboarding onto a subsystem — enough to build a working mental model, not so much that it reads like annotated source code.
 

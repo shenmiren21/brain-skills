@@ -61,7 +61,29 @@ Agent Skills 的工具，不写死模型、不写死某个工具的专属工具�
 
 ## 运行与回归测试
 
-- 保持 10 个独立技能和 2 个可选 [Hook](hooks/README.md)。项目根目录用于定位 brain，技能目录从宿主实际加载的 SKILL.md 定位。
-- meditate 和 ruminate 使用 Python 3.9+，Windows 可用 `py -3`。快照可直接运行 snapshot.py，原 snapshot.sh 入口需要 sh 和 python3。两个 Hook 与上游同步脚本仍需 POSIX shell（Windows 可用 Git Bash）。
-- ruminate 优先指定会话目录。明确需要跨项目查找时才用 auto。日期按本地文件修改时间计算，默认忽略小于 500 字节的文件。每次使用新的空输出目录。
-- 在仓库根目录运行 `python3 -B -m unittest discover -s tests -v`。测试只用临时项目、模拟会话与离线上游，不读取真实历史。缺少 sh 时跳过 Shell 用例。
+保持 10 个独立技能和 2 个可选 [Hook](hooks/README.md)。通用技能从宿主加载位置解析脚本。
+普通改动按需取用技能。历史决策用 why，生成和维护项目验证技能也须手动点名。
+重要缺陷遵循[检查前移](brain/principles/encode-lessons-in-structure.md)，验收时区分实测、模拟和未验证。
+项目事实留在自己的 brain，通用改进先在分支验证，替换全局安装需明确授权。
+
+- 脚本使用 Python 3.9+，建议 3.12。macOS 和 Linux 使用 python3，Windows 可用 py -3。
+- meditate 直接使用 snapshot.py，ruminate 优先指定会话目录，明确跨项目需求才使用 auto。
+  日期按本地修改时间计算，默认忽略小于 500 字节的文件。每次使用新的空输出目录。
+- Shell 入口和上游同步需要 sh，Windows 可用 Git Bash。原生 PowerShell 可直接使用 Python 运行两个 Hook。
+- 仅测试需要 PyYAML。下列命令在仓库根目录执行，建议使用独立虚拟环境。
+
+```sh
+# macOS / Linux
+python3 -m pip install PyYAML==6.0.2
+python3 -B -m unittest discover -s tests -v
+```
+
+```powershell
+# Windows
+py -3 -m pip install PyYAML==6.0.2
+py -3 -B -m unittest discover -s tests -v
+```
+
+测试使用临时项目、模拟会话与离线上游。没有 sh 时跳过三个 Shell 用例。
+CI 目标为 Linux、macOS 和 Windows，实际状态以 Actions 记录为准。
+[宿主与项目验收](tests/ACCEPTANCE.md)单独记录实际行为，静态测试无法证明 Agent 会正确调用技能。

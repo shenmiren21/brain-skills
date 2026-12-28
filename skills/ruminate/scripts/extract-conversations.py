@@ -66,11 +66,13 @@ def extract_messages(fpath: str) -> list[str]:
                 continue
 
             # Codex rollout: {"type":"response_item","payload":{"type":"message","role":...,"content":[{"type":"output_text"/"input_text","text":...}]}}
+            if not isinstance(d, dict):
+                continue
             payload = d.get("payload") if isinstance(d.get("payload"), dict) else {}
             if payload.get("type") == "message" and payload.get("role") in ("user", "assistant"):
-                texts = [c.get("text", "") for c in payload.get("content", [])
+                texts = [c.get("text", "") for c in (payload.get("content") or [])
                          if isinstance(c, dict) and c.get("type") in ("input_text", "output_text", "text")]
-                t = "\n".join(x for x in texts if x).strip()
+                t = "\n".join(x for x in texts if isinstance(x, str)).strip()
                 if len(t) > 10:
                     tag = "USER" if payload["role"] == "user" else "ASSISTANT"
                     messages.append(f"[{tag}]: {t[:3000 if tag=='USER' else 800]}")
@@ -102,9 +104,11 @@ def extract_messages(fpath: str) -> list[str]:
             elif isinstance(content, list):
                 for c in content:
                     if isinstance(c, dict) and c.get("type") == "text":
-                        texts.append(c["text"])
+                        texts.append(c.get("text", ""))
 
             for t in texts:
+                if not isinstance(t, str):
+                    continue
                 clean = t.strip()
                 if not clean or len(clean) <= 10:
                     continue

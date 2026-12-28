@@ -1,12 +1,11 @@
 ---
 name: ruminate
-description: >-
-  Mine past agent conversations for uncaptured patterns, corrections, and knowledge.
-  Cross-references with existing brain content. Triggers: "ruminate", "mine my history".
+description: "Mine past agent conversations for uncaptured patterns, corrections, and knowledge. Cross-references with existing brain content. Triggers: \"ruminate\", \"mine my history\". 挖掘历史会话。"
 ---
 
-
 # Ruminate
+
+Mine only the selected history. Count independent sessions per project, collapse retries and duplicate exports, and report uncertain attribution separately. For repeated corrections propose the earliest check and evidence. Never promote one project’s conventions to another. Keep shared skill edits and bulk rewrites on a tested branch. Require explicit approval for global replacement, irreversible deletion or publication.
 
 Mine conversation history for brain-worthy knowledge that was never captured. Complements `reflect` (current session) and `meditate` (brain vault audit) by looking at the full archive of past conversations.
 
@@ -82,7 +81,7 @@ After all agents complete, read all findings files. Cross-reference with existin
 
 Present findings to the user in a table with columns: finding, frequency/evidence, and proposed action. Be honest about which findings are one-offs vs. recurring patterns — let the user decide what's worth adding.
 
-**Route skill-specific learnings.** Check if any findings are about how a specific skill should work — its process, prompts, edge cases, or troubleshooting. Update the skill's SKILL.md directly. Read the skill first to avoid duplicating or contradicting existing content.
+**Route skill-specific learnings.** Check if any findings are about how a specific skill should work — its process, prompts, edge cases, or troubleshooting. Propose a source patch for approval. Read the skill first to avoid duplicating or contradicting existing content.
 
 Apply only the changes the user approves. Follow brain writing conventions:
 
