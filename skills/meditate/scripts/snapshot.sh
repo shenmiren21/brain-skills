@@ -1,17 +1,15 @@
 #!/bin/sh
-# Concatenate all .md files in a directory into a single snapshot file.
-# Usage: snapshot.sh <dir> <output-file>
-# Each file is delimited with === path === headers.
-
-dir="${1:?Usage: snapshot.sh <dir> <output-file>}"
-output="${2:?Usage: snapshot.sh <dir> <output-file>}"
-
-: > "$output"
-
-find "$dir" -name '*.md' -type f -not -path '*/node_modules/*' | sort | while IFS= read -r f; do
-  printf '=== %s ===\n' "$f" >> "$output"
-  cat "$f" >> "$output"
-  printf '\n\n' >> "$output"
-done
-
-echo "$output"
+# Compatibility entry point for existing shell callers.
+set -eu
+script="$(dirname "$0")/snapshot.py"
+if [ -n "${BRAIN_PYTHON:-}" ]; then
+    exec "$BRAIN_PYTHON" "$script" "$@"
+fi
+if [ "${OS:-}" = Windows_NT ]; then
+    if command -v py >/dev/null 2>&1; then exec py -3 "$script" "$@"; fi
+    exec python "$script" "$@"
+fi
+if command -v python3 >/dev/null 2>&1; then
+    exec python3 "$script" "$@"
+fi
+exec python "$script" "$@"

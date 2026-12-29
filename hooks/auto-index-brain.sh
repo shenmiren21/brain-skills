@@ -1,14 +1,12 @@
 #!/bin/sh
-# 通用版：重建 brain/index.md（列出 brain 下所有 md 及首行标题）。
-# 用法：sh hooks/auto-index-brain.sh [brain目录，默认 ./brain]
-BRAIN="${1:-brain}"
-[ -d "$BRAIN" ] || exit 0
-OUT="$BRAIN/index.md"
-{
-  echo "# Brain Index"
-  echo
-  find "$BRAIN" -name "*.md" ! -name "index.md" | sort | while read -r f; do
-    title=$(grep -m1 "^# " "$f" | sed 's/^# //')
-    echo "- ${f#$BRAIN/}${title:+ — $title}"
-  done
-} > "$OUT.tmp" && mv "$OUT.tmp" "$OUT"
+set -eu
+script="$(dirname "$0")/../scripts/brain_index.py"
+set -- "$script" rebuild "$@"
+if [ -n "${BRAIN_PYTHON:-}" ]; then
+    exec "$BRAIN_PYTHON" "$@"
+fi
+if [ "${OS:-}" = Windows_NT ]; then
+    if command -v py >/dev/null 2>&1; then exec py -3 "$@"; fi
+    exec python "$@"
+fi
+exec python3 "$@"

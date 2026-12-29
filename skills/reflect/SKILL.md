@@ -1,19 +1,19 @@
 ---
 name: reflect
-description: >-
-  Reflect on the conversation and update the brain. Use when wrapping up, after mistakes
-  or corrections, or when significant codebase knowledge was gained. Triggers: "reflect",
-  "remember this".
+description: "复盘本次会话，提炼纠正和经验。用于“记住这点”、reflect、remember this。"
 ---
 
-
 # Reflect
+
+只复盘当前项目的本次会话。知识写入项目根目录的 `brain/`。超出授权范围的代码或技能修改只提建议。 中文请求用中文答复。
+
+Use this session only. Skip duplicate or trivial lessons. For a correction identify the escaped invariant and prefer a type, constraint, lint rule or focused test. If implementing, show the same check failing for the intended reason before the fix and passing after. If already fixed, use an isolated copy for a safe negative control or report missing proof. Never revert user edits. Keep shared skill edits and bulk rewrites on a tested branch. Require explicit approval for global replacement, irreversible deletion or publication.
 
 Review the conversation and persist learnings — to `brain/`, to skill files, or as structural enforcement.
 
 ## Process
 
-1. If `brain/` is missing in this project, create the skeleton first (see brain skill Install Model). **Read `brain/index.md`** to understand what notes already exist
+1. Resolve `brain/` from the active project root. Skip links outside this project. Create only missing parts (index.md, principles.md and the plans/, principles/, codebase/ directories under brain/). Preserve existing content. **Read `brain/index.md`** to understand what notes already exist
 2. **Scan the conversation** for:
    - Mistakes made and corrections received
    - User preferences and workflow patterns
@@ -32,19 +32,19 @@ Not everything belongs in the brain. Route each learning to where it will have t
 
 ### Structural enforcement check
 
-Before routing a learning to `brain/`, ask: can this be a lint rule, script, metadata flag, or runtime check? If yes, encode it structurally and skip the brain note. See `brain/principles/encode-lessons-in-structure.md`.
+Before routing a learning to `brain/`, ask: can this be a lint rule, script, metadata flag, or runtime check? If yes, implement the check when authorized or propose it and skip the brain note.
 
 ### Brain files (`brain/`)
 
-Codebase knowledge, principles, gotchas — anything that informs future sessions. This is the default destination. Use the `brain` skill for writing conventions.
+Codebase knowledge, principles, gotchas — anything that informs future sessions. This is the default destination. Use these local conventions even if the brain skill is unavailable.
 
 - One topic per file. File name = topic slug.
 - Group in directories with index files using `[[wikilinks]]`.
 - No inlined content in index files.
 
-### Skill improvements (`.agents/skills/<skill>/`)
+### Skill improvements (resolve the installed skill directory from its SKILL.md)
 
-If a learning is about how a specific skill works — its process, prompts, or edge cases — update the skill directly.
+If a learning is about how a specific skill works — its process, prompts, or edge cases — propose a scoped patch against its source repository.
 
 ### Backlog items
 

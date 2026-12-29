@@ -1,29 +1,39 @@
 ---
 name: meditate
-description: >-
-  Audit and evolve the brain vault — prune outdated content, discover cross-cutting principles,
-  review skills for structural encoding opportunities. Triggers: "meditate", "audit the brain".
+description: "审计项目知识库，合并重复、核实过期内容并提炼原则。用于 meditate、audit the brain。"
 ---
 
-
 # Meditate
+
+只审计当前项目的 `brain/`，按需审查明确指定的技能。默认自行按顺序完成下列只读分析，仅在授权且宿主支持时委派。 中文请求用中文答复。
+
+Run for a requested vault audit, not on routine task completion. Identify rules already enforced by checks, stale claims and duplicates. Preserve rationale and verify links before pruning. Propose an executable check for recurring failures. Keep shared skill edits and bulk rewrites on a tested branch. Require explicit approval for global replacement, irreversible deletion or publication.
 
 **Quality bar:** A note earns its place by being **high-signal** (the model would reliably get this wrong without it), **high-frequency** (comes up in most sessions or most tasks of a type), or **high-impact** (getting it wrong causes significant damage or wasted work). Everything else is noise. A lean, precise brain outperforms a comprehensive but bloated one.
 
 ## Process
 
-### 1. Build snapshots
+### 1. Prepare the project and build snapshots
 
-```bash
-sh .agents/skills/meditate/scripts/snapshot.sh brain/ /tmp/brain-snapshot.md
-sh .agents/skills/meditate/scripts/snapshot.sh .agents/skills/ /tmp/skills-snapshot.md
+从活动工作区确定 `PROJECT_ROOT`，从实际加载的 `SKILL.md` 所在目录确定 `SKILL_DIR`。下文 `references/` 相对 `SKILL_DIR` 解析。检查实际路径，若 `brain/` 或待写文件经链接指向项目外，停止该项并报告。仅补齐缺失的 `brain/index.md`、`brain/principles.md` 和 `brain/` 下的 `plans/`、`codebase/`、`principles/`，保留已有内容。用 Python 3.9+ 的 `tempfile.mkdtemp()` 在源目录之外创建本次专用的 `RUN_DIR`。
+
+将上述变量设置为绝对路径，按当前 shell 选择一组命令。默认用本技能目录生成第二份快照，只有用户指定了审计范围才将第二条命令的源目录换成指定技能目录。不要扫描安装目录的其他技能。
+
+```sh
+python3 "$SKILL_DIR/scripts/snapshot.py" "$PROJECT_ROOT/brain" "$RUN_DIR/brain-snapshot.md"
+python3 "$SKILL_DIR/scripts/snapshot.py" "$SKILL_DIR" "$RUN_DIR/skills-snapshot.md"
 ```
 
-Files are delimited with `=== path/to/file.md ===` headers. Also locate the tool's auto-memory directory if it has one (path depends on the tool; skip if none).
+```powershell
+py -3 "$SKILL_DIR/scripts/snapshot.py" "$PROJECT_ROOT/brain" "$RUN_DIR/brain-snapshot.md"
+py -3 "$SKILL_DIR/scripts/snapshot.py" "$SKILL_DIR" "$RUN_DIR/skills-snapshot.md"
+```
+
+每条命令后检查退出码，失败即停止。快照以 `=== path/to/file.md ===` 分隔。向审查者提供实际快照路径。只有能确认属于当前项目且在授权范围内时才读取项目记忆，跳过全局和归属不明的记忆。无论成功、失败或提前结束，都只清理本次临时目录。
 
 ### 2. Auditor (blocking — its report feeds step 3)
 
-Spawn a general-purpose subagent (or run the audit yourself in sections if subagents are unavailable). See `references/agents.md` for the full prompt spec. If `brain/` is missing in this project, create the skeleton first (see brain skill Install Model). Inputs: brain snapshot, auto-memory path (if any), project instruction file path (AGENTS.md / GEMINI.md / CLAUDE.md, whichever exists).
+Spawn a general-purpose subagent (or run the audit yourself in sections if subagents are unavailable). See `references/agents.md` for the full prompt spec. Inputs: brain snapshot, auto-memory path (if any), project instruction file path (AGENTS.md / GEMINI.md / CLAUDE.md, whichever exists).
 
 Audits brain notes, the project instruction file, and auto-memory for staleness, redundancy, low-value content, verbosity, and orphans. Returns a categorized report.
 
@@ -44,11 +54,11 @@ Present the user with a consolidated summary. See `references/agents.md` for the
 
 ### 5. Route skill-specific learnings
 
-Check all reports for findings that belong in skill files, not `brain/`. Update the skill's SKILL.md or references/ directly. Read the skill first to avoid duplication.
+Check all reports for findings that belong in skill files, not `brain/`. Propose a scoped change in the skill source repository. Read the skill first to avoid duplication.
 
 ### 6. Apply changes
 
-Apply all changes directly. The user reviews the diff.
+Apply recoverable single-note changes in the active project only. Stage bulk changes on a branch. Report the diff. Treat external memory and global instructions as read-only.
 
 - **Outdated notes**: Update or delete
 - **Redundant notes**: Merge into the stronger note, delete the weaker
@@ -58,8 +68,8 @@ Apply all changes directly. The user reviews the diff.
 - **Tensions**: Reword to clarify boundaries
 - **New principles**: Only from the distillation section, only if genuinely independent. Write brain files and update `brain/principles.md`
 - **Merge principles**: Look for principles that are subsets or specific applications of each other — merge the narrower into the broader
-- **Project instruction file issues**: Rewrite or delete
-- **Stale memories**: Delete or rewrite
+- **Project instruction file issues**: Propose a reviewed patch
+- **Stale memories**: Report suggested corrections only
 
 ### 7. Housekeep
 

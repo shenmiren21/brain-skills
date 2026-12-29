@@ -1,5 +1,12 @@
 #!/bin/sh
-# 通用版：输出 brain 索引，供任何支持启动 hook 的工具注入上下文。
-# 用法：sh hooks/inject-brain.sh [brain目录，默认 ./brain]
-BRAIN="${1:-brain}"
-[ -f "$BRAIN/index.md" ] && cat "$BRAIN/index.md"
+set -eu
+script="$(dirname "$0")/../scripts/brain_index.py"
+set -- "$script" inject "$@"
+if [ -n "${BRAIN_PYTHON:-}" ]; then
+    exec "$BRAIN_PYTHON" "$@"
+fi
+if [ "${OS:-}" = Windows_NT ]; then
+    if command -v py >/dev/null 2>&1; then exec py -3 "$@"; fi
+    exec python "$@"
+fi
+exec python3 "$@"

@@ -57,4 +57,49 @@ Agent Skills 的工具，不写死模型、不写死某个工具的专属工具�
 | 数字带口径、生成稿人工核数 | `review` |
 | 记忆可导出、导入先对照测试、私人档案本地 | `brain` |
 | 复述目标、目标大胆验收收紧、少做无证据互审、empirical、先补词汇（poteto 经验清单，2026-12-26） | `plan` / `review` / `how` |
-| 多智能体 + skills 点名触发 | 全部（verify 双技能手动触发） |
+| 多智能体 + skills 点名触发 | 全部（why 和 verify 双技能手动触发） |
+
+## 运行与回归测试
+
+保持 10 个独立技能和 2 个可选 [Hook](hooks/README.md)。通用技能从宿主加载位置解析脚本。
+Antigravity 启动注入和笔记写入后重建需按 [Hook 配置](hooks/README.md)启用 `--antigravity`。启用前备份手写根索引。普通改动按需取用技能。历史决策用 why，生成和维护项目验证技能也须手动点名。
+重要缺陷遵循[检查前移](brain/principles/encode-lessons-in-structure.md)，验收时区分实测、模拟和未验证。
+项目事实留在自己的 brain，通用改进先在分支验证，替换全局安装需明确授权。
+
+- 脚本使用 Python 3.9+，建议 3.12。macOS 和 Linux 使用 python3，Windows 可用 py -3。
+- meditate 直接使用 snapshot.py，ruminate 必须显式指定会话来源和输出目录，明确跨项目需求才使用 auto。
+  日期按本地修改时间计算，默认忽略小于 500 字节的文件。每次使用新的空输出目录。
+  快照和会话脚本请直接指定真实来源目录，扫描时跳过符号链接、Windows 联接和嵌套 Git 项目。处理 `.jsonl.zstd` 文件需另装 `zstd`。
+- Shell 入口和上游同步需要 sh，Windows 可用 Git Bash。原生 PowerShell 可直接使用 Python 运行两个 Hook。
+- 仅测试需要 PyYAML。下列命令在仓库根目录执行，建议使用独立虚拟环境。
+
+```sh
+# macOS / Linux
+python3 -m pip install PyYAML==6.0.2
+python3 -B -m unittest discover -s tests -v
+```
+
+```powershell
+# Windows
+py -3 -m pip install PyYAML==6.0.2
+py -3 -B -m unittest discover -s tests -v
+```
+
+测试使用临时项目、模拟会话、模拟宿主事件与离线上游。没有 sh 时跳过 Shell 用例。
+CI 目标为 Linux、macOS 和 Windows 上的 Python 3.12，另在 Ubuntu 上检查最低版本 3.9，实际状态以 Actions 记录为准。
+[宿主与项目验收](tests/ACCEPTANCE.md)单独记录实际行为，静态测试无法证明 Agent 会正确调用技能。
+
+## 协调与验证
+
+本仓库的 AGENTS.md 由主 Agent 执行。其他项目可按需将[协调约定](AGENTS.md)合并进宿主实际读取的项目指令，保留已有约束。单独安装技能无需此文件。它不启动后台进程，也不自动写入 main。
+
+安装上面的测试依赖后，使用 `python -B scripts/verify.py` 严格验收（需 sh）。macOS 可用 `python3`。Windows PowerShell 可按如下方式仅为当前窗口添加 Git Bash，并让 Shell 脚本使用已安装测试依赖的同一个 Python。请根据本机 Git 位置调整。
+
+```powershell
+$env:Path = "C:\Program Files\Git\bin;$env:Path"
+$env:BRAIN_PYTHON = py -3 -c "import sys; print(sys.executable)"
+py -3 -B scripts/verify.py
+```
+
+新增、重命名或删除测试时同步维护 [必测清单](tests/required.txt)。严格入口核对发现和成功执行的用例 ID，遇到缺项、重复、未登记、跳过或失败时返回非零。未安装 sh 的本地开发可使用上面的 unittest 命令查看部分结果。
+技能行为对照见 [盲评说明](evals/README.md)。回归测试通过仅代表工程检查通过。

@@ -5,20 +5,20 @@ All agents are general-purpose subagents (or sequential sections if subagents ar
 ## Common prompt inclusions
 
 Every agent prompt should include:
-- Brain snapshot path: `/tmp/brain-snapshot.md` — Read this one file for all brain content
+- Brain snapshot path: `$RUN_DIR/brain-snapshot.md` — Read this one file for all brain content
 - Brain vault path: `brain/`
-- Use Glob/Grep only for **codebase verification**, not for reading brain/skill files
+- Use file searches only for **codebase verification**, not for reading brain/skill files
 - Return a structured markdown report
 
 ## Auditor
 
-**Inputs:** brain snapshot, auto-memory directory path, project instruction file (AGENTS.md / GEMINI.md / CLAUDE.md) path.
+**Inputs:** brain snapshot, optional project memory path, project instruction file (AGENTS.md / GEMINI.md / CLAUDE.md) path.
 
 Prompt spec:
 
-- Read `/tmp/brain-snapshot.md` and parse it to build a wikilink map — no individual brain file reads needed
+- Read `$RUN_DIR/brain-snapshot.md` and parse it to build a wikilink map — no individual brain file reads needed
 - Use the file headers (`=== path ===`) as the on-disk file list for orphan detection
-- Cross-reference each note against the current codebase state (check if referenced files, patterns, tools, or decisions still exist) — the only part that requires Read/Grep/Glob calls
+- Cross-reference each note against the current codebase state (check if referenced files, patterns, tools, or decisions still exist) — the only part that requires source searches
 - Flag notes as:
   - **Outdated**: References code, tools, patterns, or decisions that no longer exist or have changed
   - **Redundant**: Says the same thing as another note
@@ -26,14 +26,14 @@ Prompt spec:
   - **Verbose**: Could convey the same information in fewer words
   - **Orphaned**: Exists on disk but is not linked from any index or other brain file
 - **Audit project instruction file (AGENTS.md / GEMINI.md / CLAUDE.md)**: Flag sections that are outdated, redundant with brain notes or skill instructions, or could be condensed. Check that instructions match actual project structure.
-- **Audit auto-memory files**: Read MEMORY.md and linked files. Flag:
+- **Audit auto-memory files**: Skip unless a scoped, authorized project memory path was provided. Only follow links within that scope. Never search global memory. Flag:
   - **Stale session state**: Entries referencing completed work, old session IDs, or finished tasks
   - **Duplicated in brain**: Entries that duplicate brain note content
 - Produce a report with brain, project instruction file (AGENTS.md / GEMINI.md / CLAUDE.md), and memory findings separated. Each item: what's flagged, why, and suggested action (update, merge, condense, or delete).
 
 ## Reviewer
 
-**Inputs:** brain snapshot, skills snapshot (`/tmp/skills-snapshot.md`), auditor report, `brain/principles.md`.
+**Inputs:** brain snapshot, skills snapshot (`$RUN_DIR/skills-snapshot.md`), auditor report, `brain/principles.md`.
 
 Single agent that combines synthesis, distillation, and skill review in one pass. Produces three report sections.
 
