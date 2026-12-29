@@ -4,6 +4,7 @@ description: "Break down medium-to-large tasks into phased plans in brain/plans/
 ---
 
 # Plan
+Prioritize project outcomes by explicit constraints, then defaults. For each disputed choice state the tradeoff, baseline, acceptance threshold and cheapest observation that would refute it. Use primary evidence. Mark unknowns instead of inventing targets.
 
 Return a plan only. Skip ceremony for trivial edits. For each material risk identify the smallest safe change, affected paths, earliest reliable check, observable failure, recovery and acceptance evidence. Leave execution to the implementer.
 

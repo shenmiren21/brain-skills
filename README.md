@@ -87,3 +87,10 @@ py -3 -B -m unittest discover -s tests -v
 测试使用临时项目、模拟会话与离线上游。没有 sh 时跳过三个 Shell 用例。
 CI 目标为 Linux、macOS 和 Windows，实际状态以 Actions 记录为准。
 [宿主与项目验收](tests/ACCEPTANCE.md)单独记录实际行为，静态测试无法证明 Agent 会正确调用技能。
+
+## 协调与验证
+
+本仓库的 AGENTS.md 由主 Agent 执行。其他项目可按需将[协调约定](AGENTS.md)合并进宿主实际读取的项目指令，保留已有约束。单独安装技能无需此文件。它不启动后台进程，也不自动写入 main。
+
+安装上面的测试依赖后，使用 `python -B scripts/verify.py` 严格验收（需 sh）。Windows 可用 `py -3`，macOS 可用 `python3`。未安装 sh 的本地开发可使用上面的 unittest 命令查看部分结果。
+技能行为对照见 [盲评说明](evals/README.md)。回归测试通过仅代表工程检查通过。

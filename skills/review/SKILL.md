@@ -7,9 +7,7 @@ description: "Principle-grounded review of code changes, PRs, or plans. Use when
 
 Review without editing unless asked. For each significant defect cite the location, trigger, impact, missing guard and earliest reliable check. Distinguish observed failures from hypotheses. Flag tests that would pass with the bug present.
 
-Thorough review grounded in project principles. Review only by default, no code changes; if the user explicitly says fix it too, fix directly.
-
-**Track progress with a task list.** One item per step; mark in-progress at start, done at completion; without a task-list tool, maintain the list in your reply.
+One initial review and at most one focused recheck of fixes and regressions. Route unresolved blockers to targeted repair. Distinguish self-check from independent review.
 
 ## Step 1 — Load Principles
 
@@ -95,33 +93,23 @@ For each changed file, check against loaded principles. Common violations:
 **NUMBER** each issue (1, 2, 3...). For every issue:
 
 - Describe the problem concretely with file and line references
-- Assign severity: **high** (blocks acceptance), **medium** (worth fixing, multiple may block), **low** (style/minor)
-- Present 2–3 options with **LETTERS** (A, B, C), including "do nothing" where reasonable
-- For each option: implementation effort, risk, impact on other code, maintenance burden
-- Give a recommended option and why, mapped to principles
-- Ask whether the user agrees or wants a different direction
-
-### Severity Guide
-
-- **high**: Incorrect behavior, missing tests for new behavior, scope violation on core files, principle violation that changes architecture.
-- **medium**: Worth fixing but not blocking on its own. Multiple mediums may trigger rejection.
-- **low**: Style, documentation, minor improvements. Note but don't block on these.
-
-When asking the user, label options with question number and letter; recommended option first.
+- Block only on reproduced defects, demonstrated violations or a missing mandatory check. Label missing evidence separately from a confirmed bug.
+- Give the smallest fix and a regression check. Compare alternatives only when materially different.
+- High blocks acceptance. Medium indicates a concrete nonblocking risk. Low covers optional improvements. Hypotheses need a check, not a rejection.
 
 ## Step 7 — Verdict
 
 After presenting all issues, give an overall verdict:
 
 - **Accept**: All checks pass, scope clean, tests present and passing.
-- **Accept with notes**: Low-severity issues only. List them for optional follow-up.
+- **Accept with notes**: Only nonblocking findings. List them for optional follow-up.
 - **Revise**: High-severity issues found. Include specific actionable feedback — reference the exact file, line context, and principle violated.
 
 ## Interaction Rules
 
 - Do not assume priorities on timeline or scale
 - Give the verdict (Accept / Accept with notes / Revise) + numbered issues + suggested fixes; do not touch code unless asked, and do not ask another round about it
-- Present all sections together, then ask for feedback once at the end
+- Ask only if a missing decision changes the outcome
 - Per prove-it-works: if something can be tested, note how in the issue description
 
 ## Local rules (2026-12-26)
