@@ -1,9 +1,11 @@
 ---
 name: meditate
-description: "Audit and evolve the brain vault — prune outdated content, discover cross-cutting principles, review skills for structural encoding opportunities. Triggers: \"meditate\", \"audit the brain\". 审计知识库。"
+description: "审计项目知识库，合并重复、核实过期内容并提炼原则。用于 meditate、audit the brain。"
 ---
 
 # Meditate
+
+只审计当前项目的 `brain/`，按需审查明确指定的技能。默认自行按顺序完成下列只读分析，仅在授权且宿主支持时委派。 中文请求用中文答复。
 
 Run for a requested vault audit, not on routine task completion. Identify rules already enforced by checks, stale claims and duplicates. Preserve rationale and verify links before pruning. Propose an executable check for recurring failures. Keep shared skill edits and bulk rewrites on a tested branch. Require explicit approval for global replacement, irreversible deletion or publication.
 
@@ -13,23 +15,21 @@ Run for a requested vault audit, not on routine task completion. Identify rules 
 
 ### 1. Prepare the project and build snapshots
 
-Resolve PROJECT_ROOT from the active workspace and SKILL_DIR from this loaded
-SKILL.md, even when installed globally. Use absolute paths. Before snapshotting,
-create missing project brain/{plans,codebase,principles} directories and missing
-brain/index.md and brain/principles.md with headings. Preserve existing files.
-Create RUN_DIR with Python tempfile.mkdtemp() outside both sources, unique to this run.
-Set SKILLS_ROOT to the installed skills collection containing this skill. If only
-this skill is accessible, use SKILL_DIR and report the limited review scope.
-Use Python 3.9+ (Windows: py -3). Substitute the resolved paths below.
+从活动工作区确定 `PROJECT_ROOT`，从实际加载的 `SKILL.md` 所在目录确定 `SKILL_DIR`。下文 `references/` 相对 `SKILL_DIR` 解析。检查实际路径，若 `brain/` 或待写文件经链接指向项目外，停止该项并报告。仅补齐缺失的 `brain/index.md`、`brain/principles.md` 和 `brain/` 下的 `plans/`、`codebase/`、`principles/`，保留已有内容。用 Python 3.9+ 的 `tempfile.mkdtemp()` 在源目录之外创建本次专用的 `RUN_DIR`。
 
-```bash
+将上述变量设置为绝对路径，按当前 shell 选择一组命令。默认用本技能目录生成第二份快照，只有用户指定了审计范围才将第二条命令的源目录换成指定技能目录。不要扫描安装目录的其他技能。
+
+```sh
 python3 "$SKILL_DIR/scripts/snapshot.py" "$PROJECT_ROOT/brain" "$RUN_DIR/brain-snapshot.md"
-python3 "$SKILL_DIR/scripts/snapshot.py" "$SKILLS_ROOT" "$RUN_DIR/skills-snapshot.md"
+python3 "$SKILL_DIR/scripts/snapshot.py" "$SKILL_DIR" "$RUN_DIR/skills-snapshot.md"
 ```
 
-Stop on failure. Pass actual snapshot paths to reviewers. Remove only this run’s temporary directory on exit, including early exits.
+```powershell
+py -3 "$SKILL_DIR/scripts/snapshot.py" "$PROJECT_ROOT/brain" "$RUN_DIR/brain-snapshot.md"
+py -3 "$SKILL_DIR/scripts/snapshot.py" "$SKILL_DIR" "$RUN_DIR/skills-snapshot.md"
+```
 
-Files are delimited with `=== path/to/file.md ===` headers. Also locate the tool's auto-memory directory if it has one (path depends on the tool; skip if none).
+每条命令后检查退出码，失败即停止。快照以 `=== path/to/file.md ===` 分隔。向审查者提供实际快照路径。只有能确认属于当前项目且在授权范围内时才读取项目记忆，跳过全局和归属不明的记忆。无论成功、失败或提前结束，都只清理本次临时目录。
 
 ### 2. Auditor (blocking — its report feeds step 3)
 

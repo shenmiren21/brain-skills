@@ -1,5 +1,14 @@
 test_gate.Gate.test_blind
+test_gate.Gate.test_ci_checkout
+test_gate.Gate.test_inventory_matches_exactly
 test_gate.Gate.test_reject_incomplete
+test_gate.Gate.test_sync_arguments
+test_hooks.Hooks.test_documented_commands
+test_hooks.Hooks.test_events
+test_hooks.Hooks.test_invalid_utf8_after_heading
+test_hooks.Hooks.test_linked_directories
+test_hooks.Hooks.test_unrelated_events
+test_hooks.Hooks.test_workspace_selection
 test_runtime.Runtime.test_date_and_size
 test_runtime.Runtime.test_failed_rebuild_keeps_index
 test_runtime.Runtime.test_hidden_transcript_once
@@ -15,3 +24,12 @@ test_runtime.Runtime.test_snapshot_from_global_install
 test_runtime.Runtime.test_standalone_install
 test_runtime.Runtime.test_sync_offline
 test_runtime.Runtime.test_wrapper
+test_scripts.Scripts.test_compressed_failure_is_reported
+test_scripts.Scripts.test_linked_project_excluded
+test_scripts.Scripts.test_malformed_codex_record_does_not_hide_following_message
+test_scripts.Scripts.test_manifest_portable_across_working_directories
+test_scripts.Scripts.test_no_implicit_auto
+test_skills.SkillIsolation.test_localized_entrypoints
+test_skills.SkillIsolation.test_project_scope
+test_skills.SkillIsolation.test_script_examples
+test_skills.SkillIsolation.test_standalone_resources

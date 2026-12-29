@@ -1,10 +1,12 @@
 ---
 name: maintain-verification-skill
-description: "Periodic pass that keeps a project's verification skill and feature map honest: parallel source readers per feature, one live session driving every feature, at most one PR of proven corrections. Use for /maintain-verification-skill or \"audit the verify skill\". 维护项目验证技能。"
+description: "仅手动点名 /maintain-verification-skill 时维护已有验证技能和功能地图，核对源码并实测。"
 disable-model-invocation: true
 ---
 
 # Maintain a verification skill
+
+仅维护当前项目已存在的验证技能，按该技能自身目录解析功能地图和脚本，无需安装生成技能。默认逐项自行检查，仅在获授权且宿主支持时并行委派只读检查。 中文请求用中文答复。
 
 Manual only. Check whether existing assertions detect the original defect and related entry points. Record expected vs actual failure, evidence paths, recovery and uncovered platforms. For random journeys preserve the seed and minimal reproducer. Do not weaken assertions to get green. For regression coverage run the same assertion on the faulty and corrected states. If necessary simulate the fault in a disposable fixture only. A setup failure is not proof. Restore the fixture, rerun and mark untested cases explicitly.
 
@@ -15,7 +17,7 @@ A feature map rots the moment the app changes. This skill is the upkeep loop for
 Pick one, and say which:
 
 - **clean** — every feature got source and live coverage; nothing worth shipping. No branch, no PR.
-- **changed** — one PR ships proven doc, harness, or map corrections.
+- **changed** — proven doc, harness, or map corrections are ready locally. A PR requires explicit authorization.
 - **blocked** — coverage could not finish or a proven fix could not ship safely. Say exactly what blocked it.
 
 ## Edit scope
@@ -28,7 +30,7 @@ Only edit the verification skill's own directory (its SKILL.md, references/featu
 
 1. **Index hygiene.** Read the feature map README and glob its sibling files. Fix missing, extra, duplicate, or dead entries. Lightweight; no generated inventory.
 
-2. **Source wave.** One read-only subagent per feature file, launched concurrently. Each explains "how does this user-facing feature work?" from source, flags likely doc drift with citations, and returns one concise live-verification recipe. Children never drive the app and never edit files. Return shape: feature summary / source entry points / likely drift or none / one recipe.
+2. **Source wave.** Read each feature file independently, locally or with authorized read-only agents. Each explains "how does this user-facing feature work?" from source, flags likely doc drift with citations, and returns one concise live-verification recipe. Children never drive the app and never edit files. Return shape: feature summary / source entry points / likely drift or none / one recipe.
 
 3. **Reconcile.** Every feature file has a returned summary. Merge overlapping recipes into as few app states as practical. Spot-check cited drift; don't re-prove clean claims. Sweep recent churn for user-facing surfaces missing from the map — require a concrete source path before calling one missing.
 

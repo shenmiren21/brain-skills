@@ -1,9 +1,11 @@
 ---
 name: review
-description: "Principle-grounded review of code changes, PRs, or plans. Use when asked to review, critique, or assess quality of work — \"review\", \"review this\", \"code review\", \"check this\". 审查代码。"
+description: "评审代码、PR 或计划，指出缺陷、风险与证据。用于“审查改动”、code review、review this。"
 ---
 
 # Review
+
+只读当前项目内的改动和相关约束。缺少 `brain/` 时按现有需求、源码和测试审查，无需创建目录或查询其他项目。默认自检，仅在授权且宿主支持时委派。 中文请求用中文答复。
 
 Review without editing unless asked. For each significant defect cite the location, trigger, impact, missing guard and earliest reliable check. Distinguish observed failures from hypotheses. Flag tests that would pass with the bug present.
 

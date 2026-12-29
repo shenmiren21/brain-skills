@@ -1,10 +1,12 @@
 ---
 name: create-verification-skill
-description: "Generate a project-local verification skill that drives your app the way a user does — any language, framework, or platform. Use for /create-verification-skill, \"make a control skill for this repo\", or when a project has no scripted way to prove UI/CLI/service behavior. 创建项目验证技能。"
+description: "仅手动点名 /create-verification-skill 时生成项目专属验证技能与功能地图，并实跑取证。"
 disable-model-invocation: true
 ---
 
 # Create a verification skill
+
+`SKILL_DIR` 是本技能实际加载的 `SKILL.md` 所在目录，`references/feature-map-example/` 相对它解析。生成物只写入当前项目的本地技能目录。先核对宿主支持的项目路径，以下以 `.agents/skills/` 为例。目标已存在时保留原文件并报告冲突。 中文请求用中文答复。
 
 Manual only. Generate a project-local verifier. For each high-risk journey specify preconditions, actions, observable assertions, cleanup and a negative control. Select relevant cases: cancellation, double submit, empty or oversized input, missing files, timeout, close during work and recovery. For randomized UI tests record seed and replayable actions. Assert process survival, responsiveness and persisted state where applicable. For regression coverage run the same assertion on the faulty and corrected states. If necessary simulate the fault in a disposable fixture only. A setup failure is not proof. Restore the fixture, rerun and mark untested cases explicitly.
 

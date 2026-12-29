@@ -1,9 +1,12 @@
 ---
 name: plan
-description: "Break down medium-to-large tasks into phased plans in brain/plans/. Planning only — does not implement. Use for new features, multi-file refactors, or architectural changes — not small fixes. Triggers: \"plan this\", \"break this down\". 制定实施计划。"
+description: "制定分阶段实施计划。用于“拆解任务”、plan this、break this down。仅交付计划。"
 ---
 
 # Plan
+
+计划写入当前项目根目录的 `brain/plans/`，不借用其他项目的原则。用户明确要求计划时，小任务也可用单页。中文请求用中文答复。默认自行探索，仅在授权且宿主支持时委派。
+
 Prioritize project outcomes by explicit constraints, then defaults. For each disputed choice state the tradeoff, baseline, acceptance threshold and cheapest observation that would refute it. Use primary evidence. Mark unknowns instead of inventing targets.
 
 Return a plan only. Skip ceremony for trivial edits. For each material risk identify the smallest safe change, affected paths, earliest reliable check, observable failure, recovery and acceptance evidence. Leave execution to the implementer.
@@ -17,7 +20,7 @@ Produce implementation plans grounded in project principles. Write plans to `bra
 Before running the full planning workflow, assess whether this task actually needs a plan:
 
 **Trivially small (1–2 files, obvious approach):**
-Tell the user this task doesn't need a plan and suggest implementing directly without the plan skill. Stop there; whether to implement directly is the user call.
+For an explicit planning request, provide a brief plan. Otherwise skip this workflow and follow the requested task scope.
 
 **Needs planning (proceed to Step 1):**
 - The change spans 3+ files or introduces new architecture
@@ -27,7 +30,7 @@ Tell the user this task doesn't need a plan and suggest implementing directly wi
 
 ## Step 1 — Load Principles
 
-If `brain/` is missing in this project, create the skeleton first (create index.md, principles.md and the plans/, principles/, codebase/ directories under brain/). Read the project's mandatory rules once, then follow only applicable links in brain/principles.md. If absent, use available project guidance and state any gaps.
+Resolve `brain/` from the active project root. Skip links outside this project. Create only missing parts (index.md, principles.md and the plans/, principles/, codebase/ directories under brain/). Preserve existing content. Read the project's mandatory rules once, then follow only applicable links in brain/principles.md. If absent, use available project guidance and state any gaps.
 
 ## Step 2 — Define Scope and Constraints
 
@@ -41,7 +44,7 @@ Frame questions with concrete options. If the request is already clear, confirm 
 
 ## Step 3 — Explore Context with Subagents
 
-Prefer delegated exploration when available. Keep exploration results concise.
+Use the same steps locally when delegation is unavailable or unauthorized. Keep exploration results concise.
 
 Dispatch exploration subagents (if the tool supports them; else explore in sections yourself) to:
 - Read existing code in affected areas
@@ -63,7 +66,7 @@ Create the plan directory and files manually:
 
 1. Create `brain/plans/NN-slug-name/overview.md` (or a single file for simple plans)
 2. Create phase files as needed
-3. Update `brain/plans/index.md` with a link to the new plan
+3. Create or update `brain/plans/index.md` with a link to the new plan
 
 ### Phase sizing
 

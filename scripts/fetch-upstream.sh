@@ -1,11 +1,14 @@
 #!/bin/sh
 # 从原作者 GitHub 拉取上游更新，与本地适配版 skills/ 对比。
 # 上游代码只进 .upstream-cache/（已 gitignore），不进本仓库。
-# 用法：sh scripts/fetch-upstream.sh
+# 用法：sh scripts/fetch-upstream.sh [--offline]
 set -eu
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--offline" ]; }; then
+  echo "Usage: sh scripts/fetch-upstream.sh [--offline]" >&2
+  exit 2
+fi
 cd "$(dirname "$0")/.."
 CACHE=.upstream-cache
-mkdir -p "$CACHE"
 
 fetch() { # $1=目录名 $2=仓库URL
   if [ -d "$CACHE/$1/.git" ]; then
@@ -13,10 +16,12 @@ fetch() { # $1=目录名 $2=仓库URL
   else
     git clone -q --depth 1 "$2" "$CACHE/$1"
   fi
-  echo "$1 @ $(git -C "$CACHE/$1" rev-parse --short HEAD) ($(git -C "$CACHE/$1" log -1 --format=%cs))"
+  revision=$(git -C "$CACHE/$1" log -1 --format='%h (%cs)')
+  echo "$1 @ $revision"
 }
 
-if [ "${1:-}" != "--offline" ]; then
+if [ "$#" -eq 0 ]; then
+  mkdir -p "$CACHE"
   fetch brainmaxxing https://github.com/poteto/brainmaxxing
   fetch how https://github.com/poteto/how
   fetch cursor-plugins https://github.com/cursor/plugins

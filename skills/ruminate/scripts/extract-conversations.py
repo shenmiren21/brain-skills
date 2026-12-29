@@ -22,34 +22,29 @@ Output:
 """
 
 import argparse
+import io
 import json
 import os
+import re
+import stat
+import subprocess
 import sys
-from pathlib import Path
 from datetime import date, datetime
+from pathlib import Path
+
+
+def linked(path: Path) -> bool:
+    # Path.is_junction() requires Python 3.12. Include junctions on 3.9+.
+    return path.is_symlink() or bool(getattr(path.lstat(), "st_file_attributes", 0)
+                                    & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
 def extract_messages(fpath: str) -> list[str]:
     """Extract user and assistant text messages from a conversation file."""
     messages = []
-    if fpath.endswith(".zstd"):
-        import subprocess, tempfile
-        try:
-            raw = subprocess.run(["zstd", "-dc", fpath], capture_output=True, timeout=60)
-            if raw.returncode != 0:
-                return messages
-            with tempfile.NamedTemporaryFile("wb", suffix=".jsonl", delete=False) as tf:
-                tf.write(raw.stdout); tmp = tf.name
-            try:
-                return extract_messages(tmp)
-            finally:
-                os.unlink(tmp)
-        except (FileNotFoundError, subprocess.TimeoutExpired):
-            print(f" {fpath}： zstd ", file=sys.stderr)
-            return messages
-    if fpath.endswith((".md", ".txt")):
-        import re
-        text = open(fpath, encoding="utf-8-sig").read()
+    path = Path(fpath)
+    if path.suffix.lower() in (".md", ".txt"):
+        text = path.read_text(encoding="utf-8-sig")
         parts = re.split(r"(?m)^(?:\[(USER|ASSISTANT)\]|(用户|助手)[:：])\s*", text)
         # parts: [pre, tag1, tag2, body, tag1, tag2, body, ...]
         for i in range(1, len(parts) - 2, 3):
@@ -58,7 +53,12 @@ def extract_messages(fpath: str) -> list[str]:
             if len(body) > 10:
                 messages.append(f"[{tag}]: {body[:3000 if tag=='USER' else 800]}")
         return messages
-    with open(fpath, encoding="utf-8-sig") as f:
+    if path.suffix.lower() == ".zstd":
+        raw = subprocess.run(["zstd", "-dc", fpath], capture_output=True, timeout=60, check=True)
+        stream = io.StringIO(raw.stdout.decode("utf-8-sig"))
+    else:
+        stream = path.open(encoding="utf-8-sig")
+    with stream as f:
         for line in f:
             try:
                 d = json.loads(line)
@@ -70,7 +70,10 @@ def extract_messages(fpath: str) -> list[str]:
                 continue
             payload = d.get("payload") if isinstance(d.get("payload"), dict) else {}
             if payload.get("type") == "message" and payload.get("role") in ("user", "assistant"):
-                texts = [c.get("text", "") for c in (payload.get("content") or [])
+                content = payload.get("content")
+                if not isinstance(content, list):
+                    continue
+                texts = [c.get("text", "") for c in content
                          if isinstance(c, dict) and c.get("type") in ("input_text", "output_text", "text")]
                 t = "\n".join(x for x in texts if isinstance(x, str)).strip()
                 if len(t) > 10:
@@ -133,7 +136,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="Extract messages from conversation files (Claude Code JSONL, generic role/content JSONL, or md/txt transcripts)."
     )
-    parser.add_argument("project_dir", nargs="?", default="auto",
+    parser.add_argument("project_dir",
                         help="Transcript directory or auto for all supported tools")
     parser.add_argument("output_dir", help="Directory to write extracted conversations")
     parser.add_argument("--batches", type=int, default=5, help="Number of batch manifests (default: 5)")
@@ -151,11 +154,10 @@ def main():
     if args.from_date and args.to_date and args.from_date > args.to_date:
         parser.error("--from must not exceed --to")
 
-    output = Path(args.output_dir).resolve()
-    output.mkdir(parents=True, exist_ok=True)
-    if any(output.iterdir()):
-        parser.error("Use a new empty output directory to avoid mixing runs")
-
+    output = Path(args.output_dir).expanduser()
+    if output.is_symlink() or (output.exists() and linked(output)):
+        parser.error('Choose a regular output directory')
+    output = output.resolve()
     if args.project_dir == "auto":
         roots = [Path.home() / name for name in (
             ".claude/projects", ".codex/sessions", ".dsh/sessions",
@@ -163,23 +165,35 @@ def main():
         )]
     else:
         roots = [Path(args.project_dir).expanduser()]
-        if not roots[0].is_dir():
-            parser.error("Transcript directory does not exist")
+        if not roots[0].is_dir() or linked(roots[0]):
+            parser.error("Choose an existing transcript directory, not a link or junction")
 
-    # Path.rglob includes Antigravity's hidden .system_generated directory.
+    output.mkdir(parents=True, exist_ok=True)
+    if any(output.iterdir()):
+        parser.error("Use a new empty output directory to avoid mixing runs")
+
+    def fail(error):
+        raise error
+
+    # Include hidden Antigravity logs without descending into linked projects.
     candidates = set()
     for root in roots:
-        if not root.is_dir():
+        if not root.is_dir() or linked(root):
             continue
-        for pattern in ("*.jsonl", "*.jsonl.zstd"):
-            candidates.update(root.rglob(pattern))
-        if args.project_dir != "auto":
-            candidates.update(root.glob("*.md"))
-            candidates.update(root.glob("*.txt"))
+        root = root.resolve(strict=True)
+        for directory, dirs, names in os.walk(root, onerror=fail):
+            current = Path(directory)
+            dirs[:] = [d for d in dirs if d != '.git' and not linked(current / d)
+                       and not (current / d / '.git').exists()]
+            for name in names:
+                if name.lower().endswith((".jsonl", ".jsonl.zstd")) or (
+                        current == root and args.project_dir != "auto"
+                        and name.lower().endswith((".md", ".txt"))):
+                    candidates.add(current / name)
 
     files = []
     for path in sorted(candidates):
-        if path.is_symlink() or not path.is_file() or path.stat().st_size < args.min_size:
+        if linked(path) or not path.is_file() or path.stat().st_size < args.min_size:
             continue
         modified = file_mod_date(str(path))
         if args.from_date and modified < args.from_date:
@@ -202,33 +216,39 @@ def main():
     # Extract messages
     extracted = []
     for idx, fpath in enumerate(files):
-        fname = os.path.splitext(os.path.basename(fpath).replace(".jsonl.zstd", ""))[0]
-        out_path = f"{args.output_dir}/{idx:03d}_{fname}.txt"
+        path = Path(fpath)
+        fname = path.with_suffix("").stem if path.suffix.lower() == ".zstd" else path.stem
+        out_path = output / f"{idx:03d}_{fname}.txt"
         messages = extract_messages(fpath)
         if messages:
             with open(out_path, "w", encoding="utf-8") as out:
                 out.write("\n\n".join(messages))
-            extracted.append(out_path)
+            extracted.append(str(out_path))
 
     print(f"Extracted {len(extracted)} conversations with content", file=sys.stderr)
 
     # Create batch manifests
-    batch_dir = f"{args.output_dir}/batches"
+    batch_dir = output / "batches"
     os.makedirs(batch_dir, exist_ok=True)
     batch_size = max(1, (len(extracted) + args.batches - 1) // args.batches)
 
-    for b in range(args.batches):
+    for b in range(min(args.batches, len(extracted))):
         batch_files = extracted[b * batch_size : (b + 1) * batch_size]
         if not batch_files:
             continue
-        manifest = f"{batch_dir}/batch_{b}.txt"
+        manifest = batch_dir / f"batch_{b}.txt"
         with open(manifest, "w", encoding="utf-8") as mf:
             mf.write("\n".join(batch_files) + "\n")
         print(f"Batch {b}: {len(batch_files)} conversations", file=sys.stderr)
 
     # Print output dir for the caller
-    print(args.output_dir)
+    print(output)
 
 
 if __name__ == "__main__":
-    main()
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+    try:
+        main()
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        sys.exit(f"Extraction failed: {error}")

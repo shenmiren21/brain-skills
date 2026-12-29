@@ -1,9 +1,11 @@
 ---
 name: brain
-description: "Read/write brain files (Obsidian vault at brain/). Use for any task that persists knowledge — reflection, planning, or direct edits. Triggers: brain/ modifications, \"add to brain\". 记录项目知识。"
+description: "记录或维护项目知识、索引与双向链接。用于“写入知识库”、add to brain。"
 ---
 
 # Brain
+
+只在当前项目根目录维护 `brain/`，不从技能安装目录、其他项目或全局记忆补齐内容。先检查实际路径，跳过越界链接。 中文请求用中文答复。
 
 Read the active project index, then only the matching topic index and notes. Keep transient task details in plans. Store durable project facts once, with source and date when volatile. Prefer a check for enforceable invariants. Never mix projects. Keep shared skill edits and bulk rewrites on a tested branch. Require explicit approval for global replacement, irreversible deletion or publication.
 
@@ -17,10 +19,9 @@ Skills install globally (or are supplied by a gateway such as
 magpie); `brain/` lives per project, at the project root. Never
 install brain globally — projects would pollute each other.
 
-If `brain/` does not exist in the current project, create the
-skeleton before anything else: `brain/index.md`,
+For writes, create only the missing parts of the project skeleton: `brain/index.md`,
 `brain/principles.md`, `brain/principles/`, `brain/codebase/`,
-`brain/plans/`. Then proceed. Do not stop to ask.
+`brain/plans/`. Preserve existing files. For reads, report missing notes without creating them.
 
 ## Before Writing
 
