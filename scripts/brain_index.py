@@ -134,9 +134,9 @@ def workspace(event):
             isinstance(p, str) and Path(p).is_absolute() for p in paths):
         return None
     roots = {Path(p).resolve() for p in paths}
-    raw = event.get('cwd')
-    if not raw:
+    if 'cwd' not in event:
         return next(iter(roots)) if len(roots) == 1 else None
+    raw = event['cwd']
     if not isinstance(raw, str) or not Path(raw).is_absolute():
         return None
     cwd = Path(raw).resolve()

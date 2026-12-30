@@ -9,6 +9,7 @@ test_hooks.Hooks.test_concurrent_rebuild
 test_hooks.Hooks.test_documented_commands
 test_hooks.Hooks.test_events
 test_hooks.Hooks.test_invalid_utf8_after_heading
+test_hooks.Hooks.test_invalid_cwd_never_selects_single_workspace
 test_hooks.Hooks.test_linked_directories
 test_hooks.Hooks.test_priority_and_manual_index
 test_hooks.Hooks.test_unrelated_events

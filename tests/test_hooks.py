@@ -94,6 +94,18 @@ class Hooks(unittest.TestCase):
             self.assertEqual(self.hook('rebuild'), {})
         self.assertFalse(self.index.exists())
 
+    def test_invalid_cwd_never_selects_single_workspace(self):
+        for invalid in (False, 0, [], {}, None, '', 'relative', str(self.note)):
+            with self.subTest(cwd=invalid, action='inject'):
+                self.index.write_bytes(b'current')
+                self.event.update(hookEventName='SessionStart', cwd=invalid)
+                self.assertEqual(self.hook('inject'), {})
+            with self.subTest(cwd=invalid, action='rebuild'):
+                self.index.unlink()
+                self.event.update(hookEventName='PostToolUse', cwd=invalid)
+                self.assertEqual(self.hook('rebuild'), {})
+                self.assertFalse(self.index.exists())
+
     def test_workspace_selection(self):
         self.index.write_bytes(b'current')
         nested = self.project / 'nested'
