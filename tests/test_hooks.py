@@ -70,8 +70,10 @@ class Hooks(unittest.TestCase):
             command = handler['command'].replace('D:/brain skills', target.parents[1].as_posix())
             if os.name != 'nt' or not shutil.which('py'):
                 command = command.replace('py -3', f'"{sys.executable}"')
+            # Allow Windows launcher initialization without retrying a failed hook.
+            timeout = 45 if command.startswith('py -3') else 10
             run = subprocess.run(command, shell=True, cwd=self.config, capture_output=True,
-                                 input=json.dumps(self.event).encode(), timeout=10)
+                                 input=json.dumps(self.event).encode(), timeout=timeout)
             self.assertEqual(run.returncode, 0, run.stderr)
             result = json.loads(run.stdout)
             if event == 'PostToolUse':
@@ -116,7 +118,44 @@ class Hooks(unittest.TestCase):
         self.run_cli('inject', linked, ok=False)
 
     def test_invalid_utf8_after_heading(self):
-        self.index.write_bytes(b'prior')
+        self.index.write_bytes(b'# Brain Index\n\n- prior.md\n')
         (self.brain / 'broken.md').write_bytes(b'# title\n' + b'x' * 65536 + b'\xff')
         self.run_cli('rebuild', self.brain, ok=False)
-        self.assertEqual(self.index.read_bytes(), b'prior')
+        self.assertEqual(self.index.read_bytes(), b'# Brain Index\n\n- prior.md\n')
+
+    def test_concurrent_rebuild(self):
+        import runpy
+        from unittest.mock import patch
+        rebuild = runpy.run_path(str(CLI))['rebuild']
+        replace = os.replace
+        children = []
+
+        def late_replace(src, dst):
+            (self.brain / 'later.md').write_bytes(b'# Later')
+            child = subprocess.Popen([sys.executable, '-B', CLI, 'rebuild', self.brain])
+            children.append(child)
+            try:
+                child.wait(timeout=0.6)
+            except subprocess.TimeoutExpired:
+                pass  # Serialized writer waits until the first publish completes.
+            replace(src, dst)
+
+        with patch('os.replace', late_replace):
+            rebuild(self.brain)
+        self.assertEqual(children[0].wait(timeout=12), 0)
+        self.assertIn('later.md', self.index.read_text(encoding='utf8'))
+
+    def test_priority_and_manual_index(self):
+        self.index.write_bytes(b'personal annotations')
+        self.run_cli('rebuild', self.brain, ok=False)
+        self.assertEqual(self.index.read_bytes(), b'personal annotations')
+        self.index.unlink()
+        (self.brain / 'principles.md').write_bytes(b'# Principles' + b'x'*300)
+        for i in range(12):
+            folder = self.brain / str(i)
+            folder.mkdir()
+            (folder / 'index.md').write_bytes(b'# Topic')
+        self.run_cli('rebuild', self.brain)
+        text = self.run_cli('inject', self.brain, '--max-chars', '128')
+        self.assertIn('principles.md', text)
+        self.assertLessEqual(len(text), 128)

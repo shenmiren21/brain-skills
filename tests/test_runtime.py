@@ -48,6 +48,9 @@ class Runtime(unittest.TestCase):
     def test_inventory(self):
         skills = list(SKILLS.glob("*/SKILL.md"))
         self.assertEqual(len(skills), 10)
+        readme = (ROOT / 'README.md').read_text(encoding='utf8')
+        self.assertIn(f'{len(skills)} 个独立技能', readme)
+        self.assertIn(f'{len(list((ROOT / "hooks").glob("*.sh")))} 个可选', readme)
         self.assertEqual(len(list((ROOT / "hooks").glob("*.sh"))), 2)
         for path in skills:
             meta = path.read_text(encoding="utf-8").split("---")[1]
@@ -66,7 +69,7 @@ class Runtime(unittest.TestCase):
         self.record("future.jsonl", year=2027)
         self.record("small.jsonl", size=25)
         self.command(sys.executable, EXTRACT, self.logs, self.out,
-                     "--from", "2026-05-01", "--to", "2026-05-01")
+                     "--min-size", "500", "--from", "2026-05-01", "--to", "2026-05-01")
         self.assertEqual(list(self.out.glob("*.txt")), [self.out / "000_valid.txt"])
 
     def test_no_stale_batches(self):
@@ -198,16 +201,16 @@ class Runtime(unittest.TestCase):
     def test_failed_rebuild_keeps_index(self):
         self.brain.mkdir()
         index = self.brain / "index.md"
-        index.write_bytes(b"prior")
+        index.write_bytes(b"# Brain Index\n\n- prior.md\n")
         (self.brain / "bad.md").write_bytes(bytes([255]))
         self.command(sys.executable, ROOT / "scripts/brain_index.py", "rebuild",
                      self.brain, ok=False)
-        self.assertEqual(index.read_bytes(), b"prior")
+        self.assertEqual(index.read_bytes(), b"# Brain Index\n\n- prior.md\n")
 
     def test_mutations_are_detected(self):
         # Re-run the real regression assertions against isolated faulty copies.
         cases = [
-            (EXTRACT, "files = list(dict.fromkeys(files))", "files *= 2",
+            (EXTRACT, "    publish(files, output, args, counts)", "    publish(files * 2, output, args, counts)",
              "test_hidden_transcript_once", "2 != 1"),
             (EXTRACT, "if args.from_date and modified < args.from_date:", "if False:",
              "test_date_and_size", "old.txt"),

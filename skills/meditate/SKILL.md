@@ -7,6 +7,8 @@ description: "审计项目知识库，合并重复、核实过期内容并提炼
 
 只审计当前项目的 `brain/`，按需审查明确指定的技能。默认自行按顺序完成下列只读分析，仅在授权且宿主支持时委派。 中文请求用中文答复。
 
+长期结论记录 `scope`、`status`、`source`、`last_verified` 和原始证据标识。区分明确指令、已核实事实、推断和废弃规则。一次性要求只用于当前任务。相同会话、重复导出和转述只计一次，冲突或过期时先核实，保留适用条件，待确认内容不得作为强制规则。
+
 Run for a requested vault audit, not on routine task completion. Identify rules already enforced by checks, stale claims and duplicates. Preserve rationale and verify links before pruning. Propose an executable check for recurring failures. Keep shared skill edits and bulk rewrites on a tested branch. Require explicit approval for global replacement, irreversible deletion or publication.
 
 **Quality bar:** A note earns its place by being **high-signal** (the model would reliably get this wrong without it), **high-frequency** (comes up in most sessions or most tasks of a type), or **high-impact** (getting it wrong causes significant damage or wasted work). Everything else is noise. A lean, precise brain outperforms a comprehensive but bloated one.
@@ -45,7 +47,7 @@ Spawn one general-purpose subagent (or do it yourself if unavailable). See `refe
 
 Combines three concerns in a single pass:
 - **Synthesis**: Proposes missing wikilinks, flags principle tensions, suggests clarifications.
-- **Distillation**: Identifies recurring patterns that reveal unstated principles. New principles must be (1) independent, (2) evidenced by 2+ notes, (3) actionable.
+- **Distillation**: Identifies recurring patterns that reveal unstated principles. New principles must be (1) independent, (2) evidenced by 2+ notes with distinct original sources, (3) actionable.
 - **Skill review**: Cross-references skills against brain principles. Finds contradictions, missed structural enforcement, redundant instructions.
 
 ### 4. Review reports
@@ -73,7 +75,7 @@ Apply recoverable single-note changes in the active project only. Stage bulk cha
 
 ### 7. Housekeep
 
-Update `brain/index.md` for any files added or removed.
+根索引 `brain/index.md` 由程序生成。增删笔记后核对结果，Hook 未更新时用已安装的 `brain_index.py rebuild` 指向当前项目的 brain 目录。缺少脚本时报告待重建，保留手写内容，只维护主题索引。
 
 ## Summary
 

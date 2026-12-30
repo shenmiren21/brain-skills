@@ -148,7 +148,7 @@ Per prove-it-works: "it compiles" is not verification. Every phase must describe
 
 Update `brain/plans/index.md` with a wikilink to the new plan's overview.
 
-After adding or removing notes, verify brain/index.md. Maintain it manually if the optional hook did not update it.
+根索引 `brain/index.md` 由程序生成。增删笔记后核对结果，Hook 未更新时用已安装的 `brain_index.py rebuild` 指向当前项目的 brain 目录。缺少脚本时报告待重建，保留手写内容，只维护主题索引。
 
 ## Step 8 — Present to User
 

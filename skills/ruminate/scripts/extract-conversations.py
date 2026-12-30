@@ -6,10 +6,10 @@ Supports Claude, Codex, Antigravity, generic JSONL and tagged text exports.
 Usage: extract-conversations.py <project-dir> <output-dir> [options]
 
 Options:
-  --batches N        Number of batch manifests to create (default: 5)
+  --batches N        Maximum batches per attribution group (default: 5)
   --from YYYY-MM-DD  Include conversations modified on or after this date
   --to YYYY-MM-DD    Include conversations modified on or before this date
-  --min-size BYTES   Minimum file size in bytes (default: 500)
+  --min-size BYTES   Minimum file size in bytes (default: 0)
 
 Date filters are composable:
   --from 2026-02-13 --to 2026-02-13   Exactly Feb 13
@@ -17,12 +17,18 @@ Date filters are composable:
   --to 2026-02-13                      Up to and including Feb 13
 
 Output:
+  <output-dir>/sources.json — local provenance and extraction counts
   <output-dir>/000_<uuid>.txt  — extracted messages per conversation
   <output-dir>/batches/batch_0.txt ... batch_N.txt — file lists for each batch
 """
 
 import argparse
-import io
+import hashlib
+import shutil
+import tempfile
+import threading
+from collections import defaultdict, Counter
+from contextlib import contextmanager
 import json
 import os
 import re
@@ -39,92 +45,215 @@ def linked(path: Path) -> bool:
                                     & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
-def extract_messages(fpath: str) -> list[str]:
-    """Extract user and assistant text messages from a conversation file."""
-    messages = []
-    path = Path(fpath)
-    if path.suffix.lower() in (".md", ".txt"):
-        text = path.read_text(encoding="utf-8-sig")
-        parts = re.split(r"(?m)^(?:\[(USER|ASSISTANT)\]|(用户|助手)[:：])\s*", text)
-        # parts: [pre, tag1, tag2, body, tag1, tag2, body, ...]
-        for i in range(1, len(parts) - 2, 3):
-            tag = parts[i] or ("USER" if parts[i+1] == "用户" else "ASSISTANT")
-            body = (parts[i+2] or "").strip()
-            if len(body) > 10:
-                messages.append(f"[{tag}]: {body[:3000 if tag=='USER' else 800]}")
-        return messages
-    if path.suffix.lower() == ".zstd":
-        raw = subprocess.run(["zstd", "-dc", fpath], capture_output=True, timeout=60, check=True)
-        stream = io.StringIO(raw.stdout.decode("utf-8-sig"))
-    else:
-        stream = path.open(encoding="utf-8-sig")
-    with stream as f:
-        for line in f:
+# Best-effort masking only. Extracted text and provenance remain private.
+CREDENTIAL = re.compile(
+    r'''(?ix)(["']?(?:\b(?:[a-z0-9]+[_-]){0,4}(?:api[_-]?key|token|password|passwd|secret|authorization)|密码|口令)["']?\s*[:=：]\s*|\bbearer\s+)[^\r\n]+''')
+TOKEN = re.compile(r'\b(?:sk-|gh[pousr]_|github_pat_)[\w-]{12,}|://[^/\s@]+:[^/\s@]+@')
+
+
+@contextmanager
+def open_log(path, limit):
+    if path.suffix.lower() != '.zstd':
+        with path.open('rb') as stream:
+            yield stream
+        return
+    if not shutil.which('zstd'):
+        # Optional Python fallback for machines without the command line tool.
+        try:
+            import zstandard
+        except ImportError:
+            raise ValueError('Install zstd or the zstandard Python package') from None
+        with tempfile.SpooledTemporaryFile(max_size=1024 * 1024) as decoded, path.open('rb') as src:
+            frame = None
             try:
-                d = json.loads(line)
-            except (json.JSONDecodeError, ValueError):
-                continue
+                while True:
+                    chunk = src.read(1024)
+                    if not chunk:
+                        break
+                    while chunk:
+                        if frame is None or frame.eof:
+                            frame = zstandard.ZstdDecompressor(max_window_size=64 * 1024 * 1024).decompressobj()
+                        block = frame.decompress(chunk)
+                        if decoded.tell() + len(block) > limit:
+                            raise ValueError('Transcript exceeds --max-bytes')
+                        decoded.write(block)
+                        chunk = frame.unused_data
+                if frame is None or not frame.eof:
+                    raise ValueError('Incomplete compressed log')
+            except zstandard.ZstdError as error:
+                raise ValueError('Invalid compressed log') from error
+            decoded.seek(0)
+            yield decoded
+        return
+    with subprocess.Popen(['zstd', '-dc', str(path)], stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL) as proc:
+        timer = threading.Timer(60, proc.kill)
+        timer.start()
+        try:
+            yield proc.stdout
+            if proc.wait():
+                raise ValueError('Compressed log failed or timed out')
+        finally:
+            timer.cancel()
+            if proc.poll() is None:
+                proc.kill()
 
-            # Codex rollout: {"type":"response_item","payload":{"type":"message","role":...,"content":[{"type":"output_text"/"input_text","text":...}]}}
-            if not isinstance(d, dict):
-                continue
-            payload = d.get("payload") if isinstance(d.get("payload"), dict) else {}
-            if payload.get("type") == "message" and payload.get("role") in ("user", "assistant"):
-                content = payload.get("content")
-                if not isinstance(content, list):
-                    continue
-                texts = [c.get("text", "") for c in content
-                         if isinstance(c, dict) and c.get("type") in ("input_text", "output_text", "text")]
-                t = "\n".join(x for x in texts if isinstance(x, str)).strip()
-                if len(t) > 10:
-                    tag = "USER" if payload["role"] == "user" else "ASSISTANT"
-                    messages.append(f"[{tag}]: {t[:3000 if tag=='USER' else 800]}")
-                continue
-            # Antigravity transcript: {"source": "USER_EXPLICIT"/"MODEL", "content": "...", ...}
-            src = str(d.get("source", ""))
-            if src and isinstance(d.get("content"), str):
-                t = d["content"].strip()
-                if len(t) > 10 and ("USER" in src or "MODEL" in src):
-                    tag = "USER" if "USER" in src else "ASSISTANT"
-                    messages.append(f"[{tag}]: {t[:3000 if tag=='USER' else 800]}")
-                continue
-            #  JSONL: {"role": ..., "content": ...}
-            if d.get("role") in ("user", "assistant") and isinstance(d.get("content"), str):
-                t = d["content"].strip()
-                if len(t) > 10:
-                    tag = "USER" if d["role"] == "user" else "ASSISTANT"
-                    messages.append(f"[{tag}]: {t[:3000 if tag=='USER' else 800]}")
-                continue
-            msg_type = d.get("type", "")
-            msg = d.get("message", {})
-            if not isinstance(msg, dict):
-                continue
 
-            content = msg.get("content", "")
-            texts = []
-            if isinstance(content, str):
-                texts.append(content)
-            elif isinstance(content, list):
-                for c in content:
-                    if isinstance(c, dict) and c.get("type") == "text":
-                        texts.append(c.get("text", ""))
+def records(path, limit, digest):
+    # Bound the decompressed size too, including a single unterminated line.
+    with open_log(path, limit) as stream:
+        first = True
+        while True:
+            raw = stream.readline(limit + 1)
+            if not raw:
+                return
+            limit -= len(raw)
+            if limit < 0:
+                raise ValueError('Transcript exceeds --max-bytes')
+            digest.update(raw)
+            yield raw.decode('utf-8-sig' if first else 'utf-8')
+            first = False
 
-            for t in texts:
-                if not isinstance(t, str):
-                    continue
-                clean = t.strip()
-                if not clean or len(clean) <= 10:
-                    continue
-                # Skip system-reminder-only messages
-                if clean.startswith("<system-reminder>") and clean.endswith("</system-reminder>"):
-                    continue
 
-                if msg_type == "user" and not d.get("isMeta"):
-                    messages.append(f"[USER]: {t[:3000]}")
-                elif msg_type == "assistant":
-                    messages.append(f"[ASSISTANT]: {t[:800]}")
+def messages(path, lines, counts, sessions):
+    if path.suffix.lower() in ('.md', '.txt'):
+        role, body = None, []
+        for line in lines:
+            tag = re.match(r'^(?:\[(USER|ASSISTANT)\]:?|(用户|助手)[:：])\s*', line)
+            if tag:
+                if role:
+                    yield role, ''.join(body)
+                role = tag[1] or ('USER' if tag[2] == '用户' else 'ASSISTANT')
+                body = [line[tag.end():]]
+            elif role:
+                body.append(line)
+        if role:
+            yield role, ''.join(body)
+        return
+    for line in lines:
+        try:
+            d = json.loads(line)
+        except ValueError:
+            counts['malformed'] += 1
+            continue
+        if not isinstance(d, dict) or d.get('isMeta'):
+            counts['filtered'] += 1
+            continue
+        payload = d.get('payload')
+        session = d.get('sessionId') or d.get('session_id')
+        if d.get('type') == 'session_meta' and isinstance(payload, dict):
+            session = payload.get('id')
+        if isinstance(session, str) and session.strip():
+            sessions.add(hashlib.sha256(session.encode()).hexdigest())
+        if isinstance(payload, dict) and payload.get('type') == 'message':
+            role, content = payload.get('role'), payload.get('content')
+        elif d.get('role') in ('user', 'assistant'):
+            role, content = d['role'], d.get('content')
+        elif isinstance(d.get('message'), dict):
+            role, content = d.get('type'), d['message'].get('content')
+        else:
+            src = str(d.get('source', ''))
+            role = 'user' if 'USER' in src else 'assistant' if 'MODEL' in src else None
+            content = d.get('content')
+        if isinstance(content, list):
+            content = '\n'.join(c['text'] for c in content if isinstance(c, dict)
+                                and c.get('type') in ('input_text', 'output_text', 'text')
+                                and isinstance(c.get('text'), str))
+        if role in ('user', 'assistant') and isinstance(content, str):
+            yield role.upper(), content
+        else:
+            counts['filtered'] += 1
 
-    return messages
+
+def extract(path, dest, limit, counts):
+    digest = hashlib.sha256()
+    lines = records(path, limit, digest)
+    sessions = set()
+    written = False
+    with dest.open('w', encoding='utf8') as out:
+        for role, body in messages(path, lines, counts, sessions):
+            text = body.strip()
+            if not text or (text.startswith('<system-reminder>') and text.endswith('</system-reminder>')):
+                counts['filtered'] += 1
+                continue
+            if any(marker in text for marker in (':', '=', '：')) or 'bearer' in text.lower():
+                text, n = CREDENTIAL.subn(r'\1[REDACTED]', text)
+                counts['redactions'] += n
+            if any(marker in text for marker in ('sk-', 'gh', '://')):
+                text, n = TOKEN.subn('[REDACTED]', text)
+                counts['redactions'] += n
+            cutoff = 3000 if role == 'USER' else 800
+            if len(text) > cutoff:
+                counts['truncated'] += 1
+                text = text[:cutoff] + ' [TRUNCATED]'
+            if written:
+                out.write('\n\n')
+            out.write(f'[{role}]: {text}')
+            written = True
+            counts['messages'] += 1
+    if not written:
+        dest.unlink()
+        return None
+    return digest.hexdigest(), sorted(sessions)
+
+
+def publish(files, output, args, counts):
+    groups = defaultdict(list)
+    sources = []
+    with tempfile.TemporaryDirectory(dir=output.parent) as temp:
+        stage = Path(temp) / 'result'
+        stage.mkdir(mode=0o700)
+        for idx, (path, root) in enumerate(files):
+            stem = path.with_suffix('').stem if path.suffix.lower() == '.zstd' else path.stem
+            dest = stage / f'{idx:03d}_{stem}.txt'
+            if any(c in str(output / dest.name) for c in '\r\n'):
+                raise ValueError('Line break in manifest path')
+            result = extract(path, dest, args.max_bytes, counts)
+            if not result:
+                continue
+            digest, sessions = result
+            rel = path.relative_to(root)
+            project = None
+            attribution = 'selected'
+            if args.project_dir == 'auto':
+                if root == (Path.home() / '.claude/projects').resolve() and len(rel.parts) > 1:
+                    project = rel.parts[0]
+                attribution = 'candidate' if project else 'unknown'
+            if len(sessions) > 1:
+                attribution, project = 'unknown', None
+            group = (attribution, project)
+            groups[group].append(str(output / dest.name))
+            sources.append(dict(output=dest.name, source=str(path), project=project,
+                                attribution=attribution, digest=digest, sessions=sessions))
+        # Do not count repeated exports as independent evidence. Keep all files
+        # so that a later export with additional corrections is still readable.
+        seen = set()
+        for item in sources:
+            identity = tuple(item['sessions']) or (item['digest'],)
+            key = (item['attribution'], item['project'], identity)
+            item['repeat'] = key in seen
+            seen.add(key)
+        batches = stage / 'batches'
+        batches.mkdir()
+        batch = 0
+        for entries in groups.values():
+            size = (len(entries) + args.batches - 1) // args.batches
+            for start in range(0, len(entries), size):
+                (batches / f'batch_{batch}.txt').write_text(
+                    '\n'.join(entries[start:start+size]) + '\n', encoding='utf8')
+                batch += 1
+        (stage / 'sources.json').write_text(json.dumps(dict(counts=counts, sources=sources),
+                                                       ensure_ascii=False, indent=2), encoding='utf8')
+        # Windows cannot replace an empty directory. Never remove a nonempty one.
+        existing = output.exists()
+        if existing:
+            output.rmdir()
+        try:
+            stage.rename(output)
+        except BaseException:
+            if existing:
+                output.mkdir(exist_ok=True)
+            raise
 
 
 def file_mod_date(fpath: str) -> date:
@@ -139,15 +268,19 @@ def main():
     parser.add_argument("project_dir",
                         help="Transcript directory or auto for all supported tools")
     parser.add_argument("output_dir", help="Directory to write extracted conversations")
-    parser.add_argument("--batches", type=int, default=5, help="Number of batch manifests (default: 5)")
+    parser.add_argument("--batches", type=int, default=5, help="Maximum batches per attribution group (default: 5)")
     parser.add_argument("--from", dest="from_date", type=date.fromisoformat,
                         help="Include conversations modified on or after this date (YYYY-MM-DD)")
     parser.add_argument("--to", dest="to_date", type=date.fromisoformat,
                         help="Include conversations modified on or before this date (YYYY-MM-DD)")
-    parser.add_argument("--min-size", type=int, default=500,
-                        help="Minimum file size in bytes (default: 500)")
+    parser.add_argument("--min-size", type=int, default=0,
+                        help="Minimum file size in bytes (default: 0)")
 
+    parser.add_argument('--max-bytes', type=int, default=64 * 1024 * 1024,
+                        help='Maximum decompressed bytes per file (default 64 MiB)')
     args = parser.parse_args()
+    if args.max_bytes < 1:
+        parser.error('Require positive --max-bytes')
 
     if args.batches < 1 or args.min_size < 0:
         parser.error("Require positive batches and non-negative min-size")
@@ -168,15 +301,18 @@ def main():
         if not roots[0].is_dir() or linked(roots[0]):
             parser.error("Choose an existing transcript directory, not a link or junction")
 
-    output.mkdir(parents=True, exist_ok=True)
-    if any(output.iterdir()):
+    if any(output == r.resolve() or r.resolve() in output.parents for r in roots):
+        parser.error('Output must be outside the source')
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if output.exists() and (not output.is_dir() or any(output.iterdir())):
         parser.error("Use a new empty output directory to avoid mixing runs")
 
     def fail(error):
         raise error
 
     # Include hidden Antigravity logs without descending into linked projects.
-    candidates = set()
+    candidates = {}
+    counts = Counter(messages=0, filtered=0, truncated=0, redactions=0, malformed=0, excluded_files=0)
     for root in roots:
         if not root.is_dir() or linked(root):
             continue
@@ -189,10 +325,10 @@ def main():
                 if name.lower().endswith((".jsonl", ".jsonl.zstd")) or (
                         current == root and args.project_dir != "auto"
                         and name.lower().endswith((".md", ".txt"))):
-                    candidates.add(current / name)
+                    candidates[current / name] = root
 
     files = []
-    for path in sorted(candidates):
+    for path, root in candidates.items():
         if linked(path) or not path.is_file() or path.stat().st_size < args.min_size:
             continue
         modified = file_mod_date(str(path))
@@ -200,48 +336,11 @@ def main():
             continue
         if args.to_date and modified > args.to_date:
             continue
-        files.append(str(path.resolve()))
-    files = list(dict.fromkeys(files))
-    files.sort(key=os.path.getmtime, reverse=True)
-
-    date_desc = ""
-    if args.from_date and args.to_date:
-        date_desc = f" (from {args.from_date} to {args.to_date})"
-    elif args.from_date:
-        date_desc = f" (from {args.from_date})"
-    elif args.to_date:
-        date_desc = f" (to {args.to_date})"
-    print(f"Found {len(files)} candidate conversations{date_desc}", file=sys.stderr)
-
-    # Extract messages
-    extracted = []
-    for idx, fpath in enumerate(files):
-        path = Path(fpath)
-        fname = path.with_suffix("").stem if path.suffix.lower() == ".zstd" else path.stem
-        out_path = output / f"{idx:03d}_{fname}.txt"
-        messages = extract_messages(fpath)
-        if messages:
-            with open(out_path, "w", encoding="utf-8") as out:
-                out.write("\n\n".join(messages))
-            extracted.append(str(out_path))
-
-    print(f"Extracted {len(extracted)} conversations with content", file=sys.stderr)
-
-    # Create batch manifests
-    batch_dir = output / "batches"
-    os.makedirs(batch_dir, exist_ok=True)
-    batch_size = max(1, (len(extracted) + args.batches - 1) // args.batches)
-
-    for b in range(min(args.batches, len(extracted))):
-        batch_files = extracted[b * batch_size : (b + 1) * batch_size]
-        if not batch_files:
-            continue
-        manifest = batch_dir / f"batch_{b}.txt"
-        with open(manifest, "w", encoding="utf-8") as mf:
-            mf.write("\n".join(batch_files) + "\n")
-        print(f"Batch {b}: {len(batch_files)} conversations", file=sys.stderr)
-
-    # Print output dir for the caller
+        files.append((path, root))
+    files.sort(key=lambda pair: (-pair[0].stat().st_mtime_ns, pair[0]))
+    counts['excluded_files'] = len(candidates) - len(files)
+    publish(files, output, args, counts)
+    print(json.dumps(counts), file=sys.stderr)
     print(output)
 
 

@@ -7,6 +7,8 @@ description: "复盘本次会话，提炼纠正和经验。用于“记住这点
 
 只复盘当前项目的本次会话。知识写入项目根目录的 `brain/`。超出授权范围的代码或技能修改只提建议。 中文请求用中文答复。
 
+长期结论记录 `scope`、`status`、`source`、`last_verified` 和原始证据标识。区分明确指令、已核实事实、推断和废弃规则。一次性要求只用于当前任务。相同会话、重复导出和转述只计一次，冲突或过期时先核实，保留适用条件，待确认内容不得作为强制规则。
+
 Use this session only. Skip duplicate or trivial lessons. For a correction identify the escaped invariant and prefer a type, constraint, lint rule or focused test. If implementing, show the same check failing for the intended reason before the fix and passing after. If already fixed, use an isolated copy for a safe negative control or report missing proof. Never revert user edits. Keep shared skill edits and bulk rewrites on a tested branch. Require explicit approval for global replacement, irreversible deletion or publication.
 
 Review the conversation and persist learnings — to `brain/`, to skill files, or as structural enforcement.
@@ -24,7 +26,7 @@ Review the conversation and persist learnings — to `brain/`, to skill files, o
    - Repeated manual steps that could be automated or encoded
 3. **Skip** anything trivial or already captured in existing brain files
 4. **Route each learning** to the right destination (see Routing below)
-5. **Update `brain/index.md`** if any brain files were added or removed
+5. 根索引 `brain/index.md` 由程序生成。增删笔记后核对结果，Hook 未更新时用已安装的 `brain_index.py rebuild` 指向当前项目的 brain 目录。缺少脚本时报告待重建，保留手写内容，只维护主题索引。
 
 ## Routing
 

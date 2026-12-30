@@ -1,5 +1,6 @@
-"""Strict regression entry point. Run from a checkout with sh and PyYAML."""
+"""Strict regression entry point. Run from a checkout with sh, PyYAML and zstandard."""
 from collections import Counter
+import argparse
 import os
 from pathlib import Path
 import subprocess
@@ -56,6 +57,11 @@ class RegressionResult(unittest.TextTestResult):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--host-report', type=Path, action='append', default=[],
+                        help='Also require a host observation report (repeat per platform)')
+    args = parser.parse_args()
+    reports = [path.resolve() for path in args.host_report]
     os.chdir(ROOT)
     expected = os.getenv('GITHUB_SHA')
     check_checkout(expected)
@@ -70,6 +76,10 @@ def main():
     if not acceptable(result, count):
         sys.exit('Incomplete or failed regression run')
     check_inventory(required, result.passed)
+    for report in reports:
+        subprocess.run([sys.executable, '-B', ROOT / 'evals/host.py', report], check=True)
+    if not reports:
+        print('Host behavior unverified (no --host-report)')
     check_checkout(expected)
     print(f'PASS {count} tests, {expected or "local working tree"}')
 

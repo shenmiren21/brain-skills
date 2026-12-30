@@ -1,4 +1,5 @@
 """Offline script regressions with isolated homes and no sibling skills."""
+import json
 import os
 from pathlib import Path
 import shutil
@@ -83,8 +84,8 @@ class Scripts(unittest.TestCase):
 
     def test_compressed_failure_is_reported(self):
         (self.project / "invalid.jsonl.zstd").write_bytes(b"invalid")
-        self.cli(self.extract, ".", "out", "--min-size", "0", success=False)
-        self.assertFalse((self.project / "out/batches").exists())
+        self.cli(self.extract, ".", self.home / "out", "--min-size", "0", success=False)
+        self.assertFalse((self.home / "out/batches").exists())
 
     def test_malformed_codex_record_does_not_hide_following_message(self):
         (self.project / "records.jsonl").write_text(
@@ -92,3 +93,84 @@ class Scripts(unittest.TestCase):
             '{"role":"user","content":"保留后续的合法中文对话记录。"}', encoding="utf-8-sig")
         self.cli(self.extract, ".", "~/导出", "--min-size", "0")
         self.assertIn("合法中文", (self.home / "导出/000_records.txt").read_text(encoding="utf-8"))
+
+    def test_short_corrections(self):
+        rows = [dict(role='assistant', content='改代码'), dict(role='user', content='不要'),
+                dict(type='user', message=dict(content='仅分析')),
+                dict(payload=dict(type='message', role='user', content=[dict(type='input_text', text='停')])),
+                dict(source='USER_EXPLICIT', content='撤销')]
+        (self.project / 'a.jsonl').write_text('\n'.join(map(json.dumps, rows)), encoding='utf8')
+        out = self.home / 'out'
+        self.cli(self.extract, '.', out)
+        self.assertEqual((out / '000_a.txt').read_text(encoding='utf8').split('\n\n'),
+                         ['[ASSISTANT]: 改代码', '[USER]: 不要', '[USER]: 仅分析', '[USER]: 停', '[USER]: 撤销'])
+
+    def test_privacy_and_limits(self):
+        text = '用户：OPENAI_API_KEY="fake-value"\n我的密码：fake-value\nhttps://test:fake-value@example.invalid/path\n助手：Authorization: Bearer fake-value\n用户：' + '长'*3100
+        (self.project / 'a.txt').write_text(text, encoding='utf8')
+        out = self.home / 'out'
+        self.cli(self.extract, '.', out)
+        body = (out / '000_a.txt').read_text(encoding='utf8')
+        self.assertNotIn('fake-value', body)
+        self.assertIn('[TRUNCATED]', body)
+        meta = json.loads((out / 'sources.json').read_text(encoding='utf8'))
+        self.assertEqual(meta['counts']['truncated'], 1)
+        self.assertEqual(meta['counts']['messages'], 3)
+        self.assertNotIn('fake-value', str(meta))
+        self.cli(self.extract, '.', self.home / 'limited', '--max-bytes', '100', success=False)
+        self.assertFalse((self.home / 'limited').exists())
+
+    def test_project_provenance(self):
+        for folder in ['.claude/projects/A', '.claude/projects/B', '.codex/sessions/2026']:
+            src = self.home / folder
+            src.mkdir(parents=True)
+            (src / 'same.jsonl').write_bytes(b'{"role":"user","content":"same content here"}')
+        out = self.home / 'out'
+        self.cli(self.extract, 'auto', out, '--batches', '1')
+        meta = json.loads((out / 'sources.json').read_text(encoding='utf8'))['sources']
+        self.assertEqual(len({r['source'] for r in meta}), 3)
+        self.assertEqual({r['project'] for r in meta}, {'A', 'B', None})
+        self.assertTrue(all(r['attribution'] != 'verified' for r in meta))
+        self.assertEqual(len(list((out / 'batches').glob('*.txt'))), 3)
+        self.assertEqual(len({r['digest'] for r in meta}), 1)
+
+    def test_atomic_failure_and_retry(self):
+        bad = self.project / 'bad.jsonl'
+        bad.write_bytes(b'\xff'*600)
+        os.utime(bad, (1000000000, 1000000000))
+        (self.project / 'good.jsonl').write_bytes(b'{"role":"user","content":"' + b'x'*600 + b'"}')
+        out = self.home / 'out'
+        out.mkdir()
+        self.cli(self.extract, '.', out, success=False)
+        self.assertEqual(list(out.iterdir()), [])
+        bad.unlink()
+        self.cli(self.extract, '.', out)
+        self.assertTrue((out / 'batches/batch_0.txt').exists())
+        self.cli(self.extract, '.', 'nested', success=False)
+        self.assertFalse((self.project / 'nested').exists())
+
+    def test_compressed_stream(self):
+        import zstandard
+        self.env['PATH'] = ''  # Exercise the Python fallback even on hosts with zstd.
+        frame = zstandard.ZstdCompressor().compress(b'{"role":"user","content":"ok"}\n')
+        src = self.project / 'ok.jsonl.zstd'
+        src.write_bytes(frame * 2)
+        self.cli(self.extract, '.', self.home / 'ok')
+        self.assertEqual((self.home / 'ok/000_ok.txt').read_bytes().count(b'[USER]: ok'), 2)
+        self.cli(self.extract, '.', self.home / 'limited', '--max-bytes', '32', success=False)
+        src.write_bytes(frame + frame[:-1])
+        self.cli(self.extract, '.', self.home / 'broken', success=False)
+        self.assertFalse((self.home / 'broken').exists())
+
+    def test_repeat_evidence(self):
+        for i in range(3):
+            row = dict(role='user', sessionId='same' if i < 2 else 'another', content=str(i))
+            (self.project / f'{i}.jsonl').write_text(json.dumps(row), encoding='utf8')
+        (self.project / 'mixed.jsonl').write_text('\n'.join(
+            json.dumps(dict(role='user', sessionId=str(i), content='ok')) for i in range(2)), encoding='utf8')
+        out = self.home / 'out'
+        self.cli(self.extract, '.', out)
+        sources = json.loads((out / 'sources.json').read_text(encoding='utf8'))['sources']
+        self.assertEqual(len(sources), 4)
+        self.assertEqual(sum(row['repeat'] for row in sources), 1)
+        self.assertEqual([row['attribution'] for row in sources if len(row['sessions']) > 1], ['unknown'])

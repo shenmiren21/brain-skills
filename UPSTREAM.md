@@ -52,7 +52,7 @@ sh scripts/fetch-upstream.sh
 - ruminate 多工具适配（2026-12-26）：Codex rollout、Antigravity
   transcript、dsh zstd 解压、auto 自动探测四工具记录目录。
 - extract-taste 已删除（2026-12-26，维护者判断用处不大）；
-  仓库现为 poteto 三库的 9 个技能。
+  该次同步时为 poteto 三库的 9 个技能。当前清单以 [README](README.md) 和 `tests/test_runtime.py` 的库存检查为准。
 
 ## 后续合并需保留
 

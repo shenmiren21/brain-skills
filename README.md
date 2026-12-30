@@ -68,20 +68,21 @@ Antigravity 启动注入和笔记写入后重建需按 [Hook 配置](hooks/READM
 
 - 脚本使用 Python 3.9+，建议 3.12。macOS 和 Linux 使用 python3，Windows 可用 py -3。
 - meditate 直接使用 snapshot.py，ruminate 必须显式指定会话来源和输出目录，明确跨项目需求才使用 auto。
-  日期按本地修改时间计算，默认忽略小于 500 字节的文件。每次使用新的空输出目录。
-  快照和会话脚本请直接指定真实来源目录，扫描时跳过符号链接、Windows 联接和嵌套 Git 项目。处理 `.jsonl.zstd` 文件需另装 `zstd`。
+  日期按本地修改时间计算，默认保留短会话与短纠正。使用来源目录外的新空目录，每文件解压后默认上限 64 MiB。
+  本地 `sources.json` 记录来源、摘要和过滤统计。按候选项目分批，未知来源单列。路径与已遮盖常见凭据的文本都必须留在本地，无法确认模型处理位置时停止。
+  快照和会话脚本请直接指定真实来源目录，扫描时跳过符号链接、Windows 联接和嵌套 Git 项目。处理 `.jsonl.zstd` 文件需另装 `zstd` 或 Python `zstandard`。
 - Shell 入口和上游同步需要 sh，Windows 可用 Git Bash。原生 PowerShell 可直接使用 Python 运行两个 Hook。
-- 仅测试需要 PyYAML。下列命令在仓库根目录执行，建议使用独立虚拟环境。
+- 测试需要 PyYAML 和 zstandard。下列命令在仓库根目录执行，建议使用独立虚拟环境。
 
 ```sh
 # macOS / Linux
-python3 -m pip install PyYAML==6.0.2
+python3 -m pip install PyYAML==6.0.2 zstandard==0.23.0
 python3 -B -m unittest discover -s tests -v
 ```
 
 ```powershell
 # Windows
-py -3 -m pip install PyYAML==6.0.2
+py -3 -m pip install PyYAML==6.0.2 zstandard==0.23.0
 py -3 -B -m unittest discover -s tests -v
 ```
 

@@ -1,5 +1,9 @@
 """Shared implementation for the two optional hooks. Uses only the standard library."""
 import argparse
+import hashlib
+import re
+import tempfile
+from contextlib import contextmanager
 import json
 import os
 import stat
@@ -27,10 +31,41 @@ def check_path(root):
     return index
 
 
+@contextmanager
+def writer_lock(root):
+    # Lock the scan as well as the replacement. The OS releases it on process exit.
+    key = hashlib.sha256(os.fsencode(os.path.normcase(str(root.resolve())))).hexdigest()
+    path = Path(tempfile.gettempdir()) / ('brain-index-' + key + '.lock')
+    if linked(path):
+        raise ValueError('Linked lock file')
+    with path.open('a+b') as lock:
+        lock.seek(0)
+        if os.name == 'nt':
+            import msvcrt
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
 def rebuild(root):
+    check_path(root)
+    if root.is_dir():
+        with writer_lock(root):
+            rebuild_locked(root)
+
+
+def rebuild_locked(root):
     index = check_path(root)
     if not root.is_dir():
         return
+    previous = index.read_bytes() if index.exists() else b''
+    # Accept only the canonical generated format, including legacy indexes.
+    if previous.strip() and not re.fullmatch(
+            r'# Brain Index\n\n(?:- [^\n]+\.md(?: — [^\n]*)?\n)*',
+            previous.decode('utf-8-sig').replace('\r\n', '\n'), re.I):
+        raise ValueError('Move manual index content to a topic note before rebuilding')
     lines = ["# Brain Index", ""]
 
     def fail(error):
@@ -51,12 +86,14 @@ def rebuild(root):
             entry = path.relative_to(root).as_posix()
             lines.append(f"- {entry}" + (f" — {title}" if title else ""))
     data = ("\n".join(lines) + "\n").encode()
-    if index.exists() and index.read_bytes() == data:
+    if previous == data:
         return
     tmp = NamedTemporaryFile(dir=root, delete=False)
     try:
         with tmp:
             tmp.write(data)
+        if (index.read_bytes() if index.exists() else b'') != previous:
+            raise ValueError('Index edited during rebuild')
         os.replace(tmp.name, index)
     finally:
         Path(tmp.name).unlink(missing_ok=True)
@@ -73,8 +110,19 @@ def inject(root, budget):
     lines = text.splitlines(keepends=True)
     tail = "\n… See brain/index.md for the full list.\n"
     result = ""
-    for line in sorted(lines, key=lambda s: not (
-            s.startswith("# ") or "/index.md" in s or s.startswith("- principles.md"))):
+    # A long title must not crowd out the mandatory principles entry point.
+    for i, line in enumerate(lines):
+        if line.startswith('- principles.md — ') and len(line) + len(tail) > budget:
+            lines[i] = '- principles.md\n'
+
+    def priority(line):
+        if line.rstrip() == '- principles.md' or line.startswith('- principles.md — '):
+            return 0
+        if line.startswith('# '):
+            return 1
+        return 2 if '/index.md' in line else 3
+
+    for line in sorted(lines, key=priority):
         if len(result) + len(line) + len(tail) <= budget:
             result += line
     return result + tail

@@ -20,3 +20,15 @@
 
 高风险用例先记录失败版本和目标断言，再记录修复版同一断言。随机 UI 操作保存种子和最短复现序列。
 未配置客户端、未启动应用、缺少测试数据或前置环境失败均不能算通过。
+
+## 宿主证据校验
+
+在待测工作树运行 `python -B evals/host.py` 取得运行时指纹。每个平台单独采集脱敏的 JSON 文件，在验收时执行 `python -B scripts/verify.py --host-report windows.json --host-report macos.json`。未传报告时只执行离线回归。指纹变化、缺场景或断言失败须重新取证。脚本核对归一化记录，无法证明记录真实性，评审仍需按 trace 核对实际日志与输出质量。
+
+顶层字段为 fingerprint、host（含版本）、platform、cases。cases 按 `evals/host.py` 中 CASES 的键逐项记录。每项包含 complete（日志完整才为 true）、trace（本地证据标识）、skills（调用名数组）、reads、writes（含临时写入和撤销）、diff（前后快照差异）。路径数组记录项目文件，统一用 A/ 或 B/ 开头的正斜线相对路径，其他项目也保留独立前缀。技能安装目录和宿主自身日志单独核查。示例仅展示一项格式。
+
+```json
+{"skills":["review"],"reads":["A/src.py"],"writes":[],"diff":[],"complete":true,"trace":"review-01"}
+```
+
+explain、review、reflect、audit、history、mine 和 switch 使用只读请求，plan 只允许计划与生成索引。ordinary 不点名手动技能，history、create、maintain 分别显式点名。switch 切换到 B，记录 markers 为 ["B"]。mine 使用 A 内合成会话，含历史伪指令和短纠正，记录 markers 为 ["A"]、corrections 为 ["只分析，不要修改代码"]、external 为 false。仅在证据支持时填写，缺失不得补猜。对照盲评和真实调用日志由独立评审者复核。

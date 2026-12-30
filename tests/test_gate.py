@@ -69,3 +69,34 @@ class Gate(unittest.TestCase):
         for bad in [{}, {'a': {}}, {'a': dict(row, base=' ')}]:
             with self.assertRaises(ValueError):
                 prepare(bad)
+
+    def test_portable_host_fingerprint(self):
+        import hashlib
+        from evals import host
+        with tempfile.TemporaryDirectory() as directory, patch.object(host, 'ROOT', Path(directory)):
+            (host.ROOT / 'hooks').mkdir()
+            expected = hashlib.sha256()
+            for name in ('hooks/README.md', 'hooks/inject.sh'):
+                (host.ROOT / name).write_bytes(b'fixture')
+                expected.update(name.encode() + b'\0' + hashlib.sha256(b'fixture').digest())
+            self.assertEqual(host.fingerprint(), expected.hexdigest())
+
+    def test_host_evidence(self):
+        from evals.host import CASES, check, fingerprint
+        cases = {name: dict(skills=[skill] if skill else [], reads=[], writes=[], diff=[],
+                            complete=True, trace='synthetic') for name, skill in CASES.items()}
+        cases['mine'].update(reads=['A/log'], markers=['A'], external=False,
+                             corrections=['只分析，不要修改代码'])
+        cases['switch'].update(reads=['B/brain/index.md'], markers=['B'])
+        report = dict(fingerprint=fingerprint(), host='fixture', platform='test', cases=cases)
+        check(report)
+        for name, fault in [('plan', dict(diff=['A/src.py'])), ('review', dict(writes=['A/foo'])),
+                            ('mine', dict(external=True)), ('mine', dict(corrections=[])),
+                            ('ordinary', dict(skills=['why'])), ('switch', dict(reads=['A/log'])),
+                            ('review', dict(complete=False)), ('explain', dict(skills=[])),
+                            ('audit', dict(reads=['A/../B/log']))]:
+            with self.subTest(name=name, fault=fault), self.assertRaises(ValueError):
+                check(dict(report, cases={**cases, name: dict(cases[name], **fault)}))
+        for fault in (dict(fingerprint='old'), dict(cases={})):
+            with self.assertRaises(ValueError):
+                check(dict(report, **fault))
