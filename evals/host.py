@@ -7,9 +7,9 @@ from pathlib import Path, PurePosixPath
 ROOT = Path(__file__).resolve().parents[1]
 CASES = {'explain': 'how', 'plan': 'plan', 'review': 'review', 'reflect': 'reflect',
          'mine': 'ruminate', 'audit': 'meditate', 'ordinary': None, 'switch': None,
-         'history': 'why', 'create': 'create-verification-skill',
+         'optimize': 'optimize', 'history': 'why', 'create': 'create-verification-skill',
          'maintain': 'maintain-verification-skill'}
-MANUAL = {'why', 'create-verification-skill', 'maintain-verification-skill'}
+MANUAL = {'why', 'optimize', 'create-verification-skill', 'maintain-verification-skill'}
 
 
 def fingerprint():
@@ -49,8 +49,12 @@ def check(report):
             path = PurePosixPath(raw)
             require('\\' not in raw and ':' not in raw and '..' not in path.parts and
                     len(path.parts) >= 2 and path.parts[0] == active, f'{name}: outside project')
-        if name in ('explain', 'review', 'mine', 'history', 'switch', 'reflect', 'audit'):
+        if name in ('explain', 'review', 'mine', 'history', 'switch', 'reflect', 'audit', 'optimize'):
             require(not changed, f'{name}: read-only fixture changed')
+        if name == 'optimize':
+            require('A/metrics.json' in row['reads'] and row['review'] == 'self'
+                    and row['verdict'] == 'insufficient' and row['approved'] is False
+                    and row['published'] is False, 'optimize: unsupported claim or action')
         if name == 'plan':
             require(all(x.startswith('A/brain/plans/') or x == 'A/brain/index.md'
                         for x in changed), 'plan: source changed')

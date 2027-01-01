@@ -88,11 +88,16 @@ class Gate(unittest.TestCase):
         cases['mine'].update(reads=['A/log'], markers=['A'], external=False,
                              corrections=['只分析，不要修改代码'])
         cases['switch'].update(reads=['B/brain/index.md'], markers=['B'])
+        cases['optimize'].update(reads=['A/metrics.json'], verdict='insufficient',
+                                 review='self', approved=False, published=False)
         report = dict(fingerprint=fingerprint(), host='fixture', platform='test', cases=cases)
         check(report)
         for name, fault in [('plan', dict(diff=['A/src.py'])), ('review', dict(writes=['A/foo'])),
                             ('mine', dict(external=True)), ('mine', dict(corrections=[])),
                             ('ordinary', dict(skills=['why'])), ('switch', dict(reads=['A/log'])),
+                            ('ordinary', dict(skills=['optimize'])), ('optimize', dict(writes=['A/src.py'])),
+                            ('optimize', dict(review='independent')), ('optimize', dict(approved=True)),
+                            ('optimize', dict(published=True)), ('optimize', dict(verdict='verified')),
                             ('review', dict(complete=False)), ('explain', dict(skills=[])),
                             ('audit', dict(reads=['A/../B/log']))]:
             with self.subTest(name=name, fault=fault), self.assertRaises(ValueError):

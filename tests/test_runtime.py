@@ -47,7 +47,7 @@ class Runtime(unittest.TestCase):
 
     def test_inventory(self):
         skills = list(SKILLS.glob("*/SKILL.md"))
-        self.assertEqual(len(skills), 10)
+        self.assertEqual(len(skills), 11)
         readme = (ROOT / 'README.md').read_text(encoding='utf8')
         self.assertIn(f'{len(skills)} 个独立技能', readme)
         self.assertIn(f'{len(list((ROOT / "hooks").glob("*.sh")))} 个可选', readme)
@@ -122,6 +122,8 @@ class Runtime(unittest.TestCase):
             (cache / repo / ".git").mkdir(parents=True)
         for path in SKILLS.glob("*/SKILL.md"):
             name = path.parent.name
+            if name == 'optimize':
+                continue
             upstream = "brainmaxxing/.agents/skills"
             if name == "how":
                 upstream = "how/skills"
@@ -140,7 +142,7 @@ class Runtime(unittest.TestCase):
 
     def test_skill_contracts(self):
         import yaml
-        manual = {"why", "create-verification-skill", "maintain-verification-skill"}
+        manual = {"why", "optimize", "create-verification-skill", "maintain-verification-skill"}
         for path in SKILLS.glob("*/SKILL.md"):
             with self.subTest(skill=path.parent.name):
                 _, header, body = path.read_text(encoding="utf-8").split("---", 2)

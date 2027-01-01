@@ -34,7 +34,7 @@ class SkillIsolation(unittest.TestCase):
                     self.assertIn('手动', description)
 
     def test_standalone_resources(self):
-        for name in ('how', 'meditate', 'create-verification-skill', 'ruminate'):
+        for name in ('how', 'meditate', 'create-verification-skill', 'ruminate', 'optimize'):
             with self.subTest(skill=name):
                 install = shutil.copytree(SKILLS / name, self.root / name / '独立安装')
                 body = (install / 'SKILL.md').read_text(encoding='utf-8')

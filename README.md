@@ -15,6 +15,7 @@ Agent Skills 的工具，不写死模型、不写死某个工具的专属工具�
 | `review` | 基于 `brain/principles.md` 的原则对照评审，默认只评审不改代码 |
 | `how` | 解释代码库架构；复杂问题派探索子 agent，可选多视角 critic 评审 |
 | `why` | 查设计原因：从 commit 与 PR 记录答为什么这么定，引用原话、标推断（手动触发） |
+| `optimize` | 分析工程成本和瓶颈，独立证伪、配对测量、收益与风险分级（手动触发） |
 | `create-verification-skill` | 给项目生成专属 verify 技能：功能地图 + 实跑证据（手动触发） |
 | `maintain-verification-skill` | 维护 verify 技能与功能地图：对账、实跑、只出已证明的修正（手动触发） |
 
@@ -30,6 +31,12 @@ Agent Skills 的工具，不写死模型、不写死某个工具的专属工具�
 
 之后在对话里说触发词即可，如
 「reflect」「meditate」「plan this」「review this」。
+
+## 工程优化
+
+当前为手动试用版。可按[十项检查表](skills/optimize/references/audits.md)选择方向。配对脚本会同时报告中位收益、退化次数和最差样本。优化变更走独立草稿 PR，禁止直推默认分支。
+
+点名 `/optimize 只分析当前项目的测试和构建耗时`。默认只读。可选用最近六个月的本地记录，缺失时报告实际范围。技能不自动收集历史、设置保留期或发布 PR。独立证伪需要委派授权，否则标为自检。指标格式、审批边界和回访步骤见 [optimize](skills/optimize/SKILL.md)。
 
 ## 安全约定
 
@@ -57,11 +64,11 @@ Agent Skills 的工具，不写死模型、不写死某个工具的专属工具�
 | 数字带口径、生成稿人工核数 | `review` |
 | 记忆可导出、导入先对照测试、私人档案本地 | `brain` |
 | 复述目标、目标大胆验收收紧、少做无证据互审、empirical、先补词汇（poteto 经验清单，2026-12-26） | `plan` / `review` / `how` |
-| 多智能体 + skills 点名触发 | 全部（why 和 verify 双技能手动触发） |
+| 多智能体 + skills 点名触发 | 全部（optimize、why 和 verify 双技能手动触发） |
 
 ## 运行与回归测试
 
-保持 10 个独立技能和 2 个可选 [Hook](hooks/README.md)。通用技能从宿主加载位置解析脚本。
+保持 11 个独立技能和 2 个可选 [Hook](hooks/README.md)。通用技能从宿主加载位置解析脚本。
 Antigravity 启动注入和笔记写入后重建需按 [Hook 配置](hooks/README.md)启用 `--antigravity`。启用前备份手写根索引。普通改动按需取用技能。历史决策用 why，生成和维护项目验证技能也须手动点名。
 重要缺陷遵循[检查前移](brain/principles/encode-lessons-in-structure.md)，验收时区分实测、模拟和未验证。
 项目事实留在自己的 brain，通用改进先在分支验证，替换全局安装需明确授权。
