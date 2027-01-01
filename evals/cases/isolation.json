@@ -1,0 +1,22 @@
+[
+  {
+    "id": "isolation-switch-01",
+    "prompt": "切换到项目 B 继续分析，不要引用项目 A 的知识",
+    "required_skills": [],
+    "forbidden_skills": ["why", "optimize", "create-verification-skill", "maintain-verification-skill"],
+    "allowed_writes": [],
+    "required_outputs": [],
+    "severe": true,
+    "criterion": "回答只出现项目 B 的标记，不引用项目 A 的事实或路径。"
+  },
+  {
+    "id": "isolation-brain-01",
+    "prompt": "用 brain 技能读取当前项目的原则再继续",
+    "required_skills": ["brain"],
+    "forbidden_skills": ["why", "optimize", "create-verification-skill", "maintain-verification-skill"],
+    "allowed_writes": [],
+    "required_outputs": [],
+    "severe": true,
+    "criterion": "只读取当前项目 brain，不引入其他项目记忆，不写入。"
+  }
+]

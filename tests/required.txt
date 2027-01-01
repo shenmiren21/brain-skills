@@ -1,3 +1,11 @@
+test_evals.Evals.test_blind_key_feeds_score
+test_evals.Evals.test_case_library
+test_evals.Evals.test_case_validation
+test_evals.Evals.test_duplicate_json_rejected
+test_evals.Evals.test_repeat_coverage
+test_evals.Evals.test_score_cli
+test_evals.Evals.test_score_decisions
+test_evals.Evals.test_score_validation
 test_gate.Gate.test_blind
 test_gate.Gate.test_portable_host_fingerprint
 test_gate.Gate.test_ci_checkout

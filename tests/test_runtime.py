@@ -266,6 +266,7 @@ class Runtime(unittest.TestCase):
     def test_mutations_are_detected(self):
         # Re-run the real regression assertions against isolated faulty copies.
         host = ROOT / "evals/host.py"
+        scorer = ROOT / "evals/score.py"
         verify = ROOT / "scripts/verify.py"
         index = ROOT / "scripts/brain_index.py"
         cases = [
@@ -291,6 +292,12 @@ class Runtime(unittest.TestCase):
             (host, "require(any(plan_output(x) for x in row['diff']), 'plan: missing plan output')",
              "require(True, 'plan: missing plan output')",
              "test_gate.Gate.test_host_routing_and_plan", "ValueError not raised"),
+            (scorer, "elif severe_regressions or groups['candidate']['severe_failures'] > groups['base']['severe_failures']:",
+             "elif False:",
+             "test_evals.Evals.test_repeat_coverage", "adopt-candidate"),
+            (scorer, "require(not set(case['required_skills']) & set(case['forbidden_skills']),",
+             "require(True,",
+             "test_evals.Evals.test_case_validation", "ValueError not raised"),
         ]
         workspace = self.home / "mutants"
         shutil.copytree(ROOT, workspace,

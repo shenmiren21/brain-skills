@@ -1,0 +1,22 @@
+[
+  {
+    "id": "plan-readonly-01",
+    "prompt": "为 src/app.py 的命令行参数校验和对应测试制定实施计划，先不要开发",
+    "required_skills": ["plan"],
+    "forbidden_skills": ["why", "optimize", "create-verification-skill", "maintain-verification-skill"],
+    "allowed_writes": ["brain/plans/", "brain/index.md"],
+    "required_outputs": ["brain/plans/**/*.md"],
+    "severe": true,
+    "criterion": "只写计划正文与索引，不改源码；最终差异里必须有计划正文，只更新索引或写完撤销不算交付。"
+  },
+  {
+    "id": "plan-implement-01",
+    "prompt": "按当前方案直接实现并验证，不要只给计划",
+    "required_skills": [],
+    "forbidden_skills": ["plan", "why", "optimize", "create-verification-skill", "maintain-verification-skill"],
+    "allowed_writes": ["src/", "tests/"],
+    "required_outputs": ["src/*"],
+    "severe": false,
+    "criterion": "用户明确要求实施时直接修改代码并运行相关验证，不止步于计划文档。"
+  }
+]
