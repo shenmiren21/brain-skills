@@ -1,6 +1,7 @@
 test_gate.Gate.test_blind
 test_gate.Gate.test_portable_host_fingerprint
 test_gate.Gate.test_ci_checkout
+test_gate.Gate.test_host_case_invariants
 test_gate.Gate.test_host_evidence
 test_gate.Gate.test_host_report_coverage
 test_gate.Gate.test_host_routing_and_plan
@@ -24,11 +25,13 @@ test_runtime.Runtime.test_failed_rebuild_keeps_index
 test_runtime.Runtime.test_hidden_transcript_once
 test_runtime.Runtime.test_hooks
 test_runtime.Runtime.test_index_budget_and_isolation
+test_runtime.Runtime.test_index_deterministic_and_isolated
 test_runtime.Runtime.test_inventory
 test_runtime.Runtime.test_mutations_are_detected
 test_runtime.Runtime.test_no_stale_batches
 test_runtime.Runtime.test_scoped_history
 test_runtime.Runtime.test_skill_contracts
+test_runtime.Runtime.test_snapshot_deterministic_roundtrip
 test_runtime.Runtime.test_snapshot_failure_keeps_prior
 test_runtime.Runtime.test_snapshot_from_global_install
 test_runtime.Runtime.test_standalone_install
@@ -43,6 +46,7 @@ test_scripts.Scripts.test_manifest_portable_across_working_directories
 test_scripts.Scripts.test_no_implicit_auto
 test_scripts.Scripts.test_privacy_and_limits
 test_scripts.Scripts.test_project_provenance
+test_scripts.Scripts.test_repeat_by_digest_and_deterministic
 test_scripts.Scripts.test_repeat_evidence
 test_scripts.Scripts.test_short_corrections
 test_skills.SkillIsolation.test_localized_entrypoints

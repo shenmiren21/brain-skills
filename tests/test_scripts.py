@@ -174,3 +174,21 @@ class Scripts(unittest.TestCase):
         self.assertEqual(len(sources), 4)
         self.assertEqual(sum(row['repeat'] for row in sources), 1)
         self.assertEqual([row['attribution'] for row in sources if len(row['sessions']) > 1], ['unknown'])
+
+    def test_repeat_by_digest_and_deterministic(self):
+        same = '{"role":"user","content":"重复导出的同一段对话"}'
+        (self.project / 'one.jsonl').write_text(same, encoding='utf8')
+        (self.project / 'two.jsonl').write_text(same, encoding='utf8')
+        (self.project / 'unique.jsonl').write_text(
+            '{"role":"user","sessionId":"s1","content":"另一段"}', encoding='utf8')
+        first = self.home / 'first'
+        second = self.home / 'second'
+        self.cli(self.extract, '.', first)
+        self.cli(self.extract, '.', second)
+        self.assertEqual((first / 'sources.json').read_text(encoding='utf8'),
+                         (second / 'sources.json').read_text(encoding='utf8'))
+        sources = json.loads((first / 'sources.json').read_text(encoding='utf8'))['sources']
+        self.assertEqual(len(sources), 3)
+        self.assertEqual(sum(row['repeat'] for row in sources), 1)
+        self.assertTrue(all((first / row['output']).is_file() for row in sources))
+        self.assertEqual(len(list(first.glob('*.txt'))), 3)

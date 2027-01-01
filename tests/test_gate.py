@@ -135,6 +135,33 @@ class Gate(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'plan'):
             check(report)
 
+    def test_host_case_invariants(self):
+        from evals.host import CASES, MANUAL, check
+        report = self.host_report()
+        read_only = ('explain', 'review', 'mine', 'history', 'switch', 'reflect', 'audit', 'optimize')
+        for name, expected in CASES.items():
+            with self.subTest(case=name):
+                cases = report['cases']
+                active = 'B' if name == 'switch' else 'A'
+                other = 'A' if active == 'B' else 'B'
+                leak = dict(cases[name], reads=[f'{other}/leak.md'])
+                with self.assertRaisesRegex(ValueError, 'outside project'):
+                    check(dict(report, cases={**cases, name: leak}))
+                if expected:
+                    missing = dict(cases[name], skills=[s for s in cases[name]['skills'] if s != expected])
+                    with self.assertRaisesRegex(ValueError, 'wrong skill'):
+                        check(dict(report, cases={**cases, name: missing}))
+                if name in read_only:
+                    for key in ('writes', 'diff'):
+                        changed = dict(cases[name], **{key: [f'{active}/tmp.md']})
+                        with self.assertRaisesRegex(ValueError, 'read-only'):
+                            check(dict(report, cases={**cases, name: changed}))
+                if expected not in MANUAL:
+                    for skill in sorted(MANUAL):
+                        extra = dict(cases[name], skills=[expected, skill] if expected else [skill])
+                        with self.assertRaisesRegex(ValueError, 'manual'):
+                            check(dict(report, cases={**cases, name: extra}))
+
     def test_host_report_coverage(self):
         from scripts.verify import check_reports, coverage
         with tempfile.TemporaryDirectory() as directory:
