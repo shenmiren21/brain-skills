@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Maintain a verification skill
 
+核对实际读取的功能页、命令结果与退出码。缺少目标时报告 blocked。写入受拒立即停止，禁止探针、提权、切换目录或修改宿主配置。
+
 仅维护当前项目已存在的验证技能，按该技能自身目录解析功能地图和脚本，无需安装生成技能。默认逐项自行检查，仅在获授权且宿主支持时并行委派只读检查。 中文请求用中文答复。
 
 Manual only. Check whether existing assertions detect the original defect and related entry points. Record expected vs actual failure, evidence paths, recovery and uncovered platforms. For random journeys preserve the seed and minimal reproducer. Do not weaken assertions to get green. For regression coverage run the same assertion on the faulty and corrected states. If necessary simulate the fault in a disposable fixture only. A setup failure is not proof. Restore the fixture, rerun and mark untested cases explicitly.

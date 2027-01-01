@@ -269,7 +269,24 @@ class Runtime(unittest.TestCase):
         scorer = ROOT / "evals/score.py"
         verify = ROOT / "scripts/verify.py"
         index = ROOT / "scripts/brain_index.py"
+        compare = SKILLS / "optimize/scripts/compare.py"
+        policy = SKILLS / "optimize/SKILL.md"
+        regression = "test_optimize.Optimize.test_median_hides_regression"
+        incomparable = "test_optimize.Optimize.test_incomparable"
         cases = [
+            (compare, "from statistics import median", "from statistics import mean as median",
+             regression, "!= 20"),
+            (compare, "current != context", "(current[2:] != context[2:] or current[0] != context[0])",
+             incomparable, "0 != 2"),
+            (compare, "sum(value < 0 for value in savings)", "0", regression, "0 != 1"),
+            (compare, "min(savings)", "max(savings)", regression, "20 != -1000"),
+            (compare, "len(pairs) < 3", "len(pairs) < 1", incomparable, "0 != 2"),
+            (compare, "row.get('passed') is not True or ", "", incomparable, "0 != 2"),
+            (compare, "row.get('project') != project or ", "", incomparable, "0 != 2"),
+            (policy, "只有独立挑战仍成立且实测通过", "任意候选",
+             "test_optimize.Optimize.test_publication_limits", "not found"),
+            (policy, "均须事前取得人类对具体动作的明确批准", "均自动执行",
+             "test_optimize.Optimize.test_publication_limits", "not found"),
             (EXTRACT, "    publish(files, output, args, counts)", "    publish(files * 2, output, args, counts)",
              "test_runtime.Runtime.test_hidden_transcript_once", "2 != 1"),
             (EXTRACT, "if args.from_date and modified < args.from_date:", "if False:",

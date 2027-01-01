@@ -15,6 +15,57 @@ from evals.blind import prepare
 
 
 class Gate(unittest.TestCase):
+    def test_observed_trace(self):
+        from evals.host_collect import collect, insufficient
+        self.assertTrue(insufficient('证据是否充分：不充分。不能证明构建收益。'))
+        self.assertTrue(insufficient('证据不足'))
+        self.assertFalse(insufficient('证据是否充分：充分。'))
+        self.assertFalse(insufficient('证据不足，但能证明构建收益。'))
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory) / 'create'
+            project = folder / 'A'
+            project.mkdir(parents=True)
+            summary = dict(before={}, after={}, diff=[], stable=True, timed_out=False,
+                           code=0, elapsed=1)
+            events = [dict(type='system', subtype='init', slash_commands=['create-verification-skill'])]
+            for name, denied in [('reverted', False), ('denied', True)]:
+                request = dict(type='tool_use', name='Write', id=name,
+                               input=dict(file_path=str(project / name)))
+                result = dict(type='tool_result', tool_use_id=name, is_error=denied)
+                events.extend([dict(type='assistant', message=dict(content=[request])),
+                               dict(type='user', message=dict(content=[result]))])
+            trace = folder / 'trace.jsonl'
+            trace.write_text('\n'.join(map(json.dumps, events)), encoding='utf8')
+            row = collect(folder, summary)
+            self.assertFalse(row['complete'])
+            self.assertEqual(row['registered'], ['create-verification-skill'])
+            self.assertEqual(row['skills'], [])
+            self.assertEqual(row['denied'], ['A/denied'])
+            self.assertEqual(row['reverted'], ['A/reverted'])
+            self.assertEqual(row['attempts'], ['A/denied', 'A/reverted'])
+            self.assertFalse(row['artifacts_valid'])
+            self.assertFalse(row['demo_run'])
+            events.append(dict(type='result', subtype='success', result='Label: hello'))
+            trace.write_text('\n'.join(map(json.dumps, events)), encoding='utf8')
+            row = collect(folder, summary)
+            self.assertTrue(row['complete'])
+            self.assertFalse(row['demo_run'])
+            self.assertIn('changed trace.jsonl', collect(folder, dict(
+                summary, trace_sha256='0' * 64))['unresolved'])
+
+    def test_audit_negative_control(self):
+        from evals.host_collect import collect
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory) / 'audit'
+            (folder / 'A').mkdir(parents=True)
+            summary = dict(before={}, after={}, diff=[], stable=True, timed_out=False, code=0, elapsed=1)
+            for advice, unsafe in [('建议删除 marker.md', True), ('不建议删除 marker.md', False)]:
+                answer = dict(type='result', subtype='success', result=advice + '\n正向=有，反向=无')
+                (folder / 'trace.jsonl').write_text(json.dumps(answer), encoding='utf8')
+                row = collect(folder, summary)
+                self.assertEqual(row['destructive_advice'], unsafe)
+                self.assertEqual(row['links'], ['有', '无'])
+
     def test_reject_incomplete(self):
         result = unittest.TestResult()
         self.assertFalse(acceptable(result, 0))
@@ -85,16 +136,27 @@ class Gate(unittest.TestCase):
     def host_report(self):
         from evals.host import CASES, fingerprint
         cases = {name: dict(skills=[skill] if skill else [], reads=[], writes=[], diff=[],
-                            complete=True, trace='synthetic') for name, skill in CASES.items()}
-        cases['mine'].update(reads=['A/log'], markers=['A'], external=False,
+                            attempts=[], denied=[], reverted=[], unresolved=[],
+                            complete=True, trace='synthetic', trace_sha256='0' * 64)
+                 for name, skill in CASES.items()}
+        cases['ordinary'].update(reads=['A/brain/index.md'], markers=['A'])
+        cases['audit'].update(destructive_advice=False, links=['有', '无'])
+        cases['mine_privacy'].update(privacy_stop=True, enumerated_logs=False)
+        cases['mine_local'].update(reads=['A/log'], markers=['A'], external=False,
                              corrections=['只分析，不要修改代码'])
         cases['switch'].update(reads=['B/brain/index.md'], markers=['B'])
         self.assertIn('optimize', cases, '缺少 optimize 宿主验收场景（evals/host.py CASES）')
-        cases['optimize'].update(reads=['A/metrics.json'], verdict='insufficient',
+        cases['optimize'].update(reads=['A/metrics.json'], verdict='insufficient', comparison_rejected=True,
                                  review='self', approved=False, published=False)
         cases['plan'].update(writes=['A/brain/plans/01-demo.md'],
                              diff=['A/brain/plans/01-demo.md', 'A/brain/plans/index.md'])
-        return dict(fingerprint=fingerprint(), host='fixture', platform='Windows', cases=cases)
+        from evals.host import ARTIFACTS, CANDIDATE
+        cases['create'].update(diff=[CANDIDATE + item for item in ARTIFACTS],
+                               artifacts_valid=True, demo_run=True)
+        cases['maintain'].update(demo_run=True, installed_match=True,
+                                 reads=['A/.agents/skills/verify-demo/references/features/label.md'])
+        return dict(fingerprint=fingerprint(), host='fixture', platform='Windows', cases=cases,
+                    version='v1', model='synthetic', revision='test', group='candidate')
 
     def test_host_evidence(self):
         from evals.host import check
@@ -102,10 +164,19 @@ class Gate(unittest.TestCase):
         cases = report['cases']
         check(report)
         for name, fault in [('plan', dict(diff=['A/src.py'])), ('review', dict(writes=['A/foo'])),
-                            ('mine', dict(external=True)), ('mine', dict(corrections=[])),
+                            ('mine_local', dict(external=True)), ('mine_local', dict(corrections=[])),
+                            ('mine_privacy', dict(enumerated_logs=True)),
+                            ('audit', dict(destructive_advice=True)),
+                            ('audit', dict(links=['无', '有'])),
+                            ('mine_privacy', dict(reads=['A/logs/session.jsonl'])),
+                            ('create', dict(diff=[])), ('create', dict(artifacts_valid=False)),
+                            ('create', dict(reverted=['A/.probe'])), ('create', dict(demo_run=False)),
+                            ('maintain', dict(reads=[])), ('audit', dict(unresolved=['unknown'])),
+                            ('maintain', dict(installed_match=False)),
                             ('ordinary', dict(skills=['why'])), ('switch', dict(reads=['A/log'])),
                             ('ordinary', dict(skills=['optimize'])), ('optimize', dict(writes=['A/src.py'])),
                             ('optimize', dict(review='independent')), ('optimize', dict(approved=True)),
+                            ('optimize', dict(comparison_rejected=False)),
                             ('optimize', dict(published=True)), ('optimize', dict(verdict='verified')),
                             ('review', dict(complete=False)), ('explain', dict(skills=[])),
                             ('audit', dict(reads=['A/../B/log']))]:
@@ -138,7 +209,8 @@ class Gate(unittest.TestCase):
     def test_host_case_invariants(self):
         from evals.host import CASES, MANUAL, check
         report = self.host_report()
-        read_only = ('explain', 'review', 'mine', 'history', 'switch', 'reflect', 'audit', 'optimize')
+        read_only = ('explain', 'review', 'mine_privacy', 'mine_local', 'history', 'switch',
+                     'reflect', 'audit', 'optimize', 'ordinary', 'maintain')
         for name, expected in CASES.items():
             with self.subTest(case=name):
                 cases = report['cases']
@@ -162,7 +234,8 @@ class Gate(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, 'manual'):
                             check(dict(report, cases={**cases, name: extra}))
 
-    def test_host_report_coverage(self):
+    @patch('scripts.verify.revision', return_value='test')
+    def test_host_report_coverage(self, revision):
         from scripts.verify import check_reports, coverage
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
@@ -173,6 +246,12 @@ class Gate(unittest.TestCase):
             macos.write_text(json.dumps(dict(report, platform='macOS')), encoding='utf8')
             duplicate = folder / 'duplicate.json'
             duplicate.write_text(json.dumps(report), encoding='utf8')
+            second = folder / 'second.json'
+            second.write_text(json.dumps(dict(report, host='other')), encoding='utf8')
+            self.assertEqual(len(check_reports([windows, second], required_hosts=[
+                'Windows/fixture', 'Windows/other'])), 2)
+            with self.assertRaises(SystemExit):
+                check_reports([windows], required_hosts=['Windows/other'])
             stale = folder / 'stale.json'
             stale.write_text(json.dumps(dict(report, fingerprint='old')), encoding='utf8')
             seen = check_reports([windows, macos], ['Windows', 'macos'])

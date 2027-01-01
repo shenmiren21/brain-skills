@@ -43,6 +43,7 @@ class Optimize(unittest.TestCase):
         self.records[-1]['value'] = 1102
         result = self.measure(True)
         self.assertEqual(result['median_saving'], 20)
+        self.assertEqual(result['after'], 81)
         self.assertEqual(result['slower_pairs'], 1)
         self.assertEqual(result['worst_saving'], -1000)
 
@@ -58,3 +59,11 @@ class Optimize(unittest.TestCase):
         self.measure(False)
         self.records.pop()
         self.measure(False)
+        self.records = self.records[:2]
+        self.measure(False)
+
+    def test_publication_limits(self):
+        body = (self.skill / 'SKILL.md').read_text(encoding='utf8')
+        self.assertIn('只有独立挑战仍成立且实测通过', body)
+        self.assertIn('均须事前取得人类对具体动作的明确批准', body)
+        self.assertIn('禁止直推 main', body)

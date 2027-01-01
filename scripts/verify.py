@@ -51,21 +51,26 @@ def check_inventory(required, discovered):
                  f'unlisted {sorted(actual.keys() - expected.keys())}, duplicates {duplicates}')
 
 
-def check_reports(paths, required=()):
+def check_reports(paths, required=(), required_hosts=()):
     seen = {}
     for raw in paths:
         path = Path(raw)
         try:
             report = json.loads(path.read_text(encoding='utf8'))
             check_host(report)
+            if report['revision'] != revision():
+                raise ValueError('stale revision')
         except (OSError, ValueError, KeyError, TypeError) as error:
             sys.exit(f'{path.name}: {error}')
         name = report['platform'].strip()
-        key = name.casefold()
+        key = (name.casefold(), report['host'].strip().casefold())
         if key in seen:
             sys.exit(f'Duplicate host report for {name}')
         seen[key] = name
-    missing = [name for name in required if name.strip().casefold() not in seen]
+    platforms = {platform for platform, host in seen}
+    missing = [name for name in required if name.strip().casefold() not in platforms]
+    missing.extend(pair for pair in required_hosts
+                   if tuple(pair.strip().casefold().split('/')) not in seen)
     if missing:
         sys.exit(f'Missing host reports: {", ".join(missing)}')
     return seen
@@ -74,14 +79,16 @@ def check_reports(paths, required=()):
 def coverage(count, seen):
     names = list(DEFAULT_PLATFORMS)
     known = {name.casefold() for name in names}
-    names += sorted((name for name in seen.values() if name.casefold() not in known),
+    names += sorted({name for name in seen.values() if name.casefold() not in known},
                     key=str.casefold)
     lines = [f'Offline regression: PASS {count}/{count}', 'Test inventory: PASS']
     host = {}
     for name in names:
-        passed = name.casefold() in seen
+        passed = any(platform == name.casefold() for platform, client in seen)
         host[name.casefold()] = 'passed' if passed else 'unverified'
         lines.append(f'Host {name}: {"PASS" if passed else "UNVERIFIED"}')
+    for platform, client in sorted(seen):
+        lines.append(f'Host {platform}/{client}: PASS')
     lines.append('Skill effectiveness: UNVERIFIED')
     return lines, host
 
@@ -99,7 +106,8 @@ class RegressionResult(unittest.TextTestResult):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--host-report', type=Path, action='append', default=[],
-                        help='Also require a host observation report (repeat per platform)')
+                        help='Supply one report per platform and host')
+    parser.add_argument('--require-host', action='append', default=[], metavar='PLATFORM/HOST')
     parser.add_argument('--require-platform', action='append', default=[],
                         help='Require a host report for this platform (repeatable)')
     parser.add_argument('--summary-json', type=Path,
@@ -120,7 +128,7 @@ def main():
     if not acceptable(result, count):
         sys.exit('Incomplete or failed regression run')
     check_inventory(required, result.passed)
-    seen = check_reports(reports, args.require_platform)
+    seen = check_reports(reports, args.require_platform, args.require_host)
     check_checkout(expected)
     lines, host = coverage(count, seen)
     for line in lines:
@@ -131,6 +139,7 @@ def main():
             'offline': {'status': 'passed', 'executed': count, 'required': len(required)},
             'inventory': 'passed',
             'host': host,
+            'verified_hosts': [f'{platform}/{client}' for platform, client in sorted(seen)],
             'effectiveness': 'unverified',
         }
         args.summary_json.write_text(json.dumps(summary, indent=2) + '\n', encoding='utf8')

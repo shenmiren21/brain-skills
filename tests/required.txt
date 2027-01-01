@@ -11,6 +11,8 @@ test_gate.Gate.test_portable_host_fingerprint
 test_gate.Gate.test_ci_checkout
 test_gate.Gate.test_host_case_invariants
 test_gate.Gate.test_host_evidence
+test_gate.Gate.test_observed_trace
+test_gate.Gate.test_audit_negative_control
 test_gate.Gate.test_host_report_coverage
 test_gate.Gate.test_host_routing_and_plan
 test_gate.Gate.test_inventory_matches_exactly
@@ -26,6 +28,7 @@ test_hooks.Hooks.test_priority_and_manual_index
 test_hooks.Hooks.test_unrelated_events
 test_hooks.Hooks.test_workspace_selection
 test_optimize.Optimize.test_comparison
+test_optimize.Optimize.test_publication_limits
 test_optimize.Optimize.test_incomparable
 test_optimize.Optimize.test_median_hides_regression
 test_runtime.Runtime.test_date_and_size
@@ -49,6 +52,7 @@ test_scripts.Scripts.test_atomic_failure_and_retry
 test_scripts.Scripts.test_compressed_failure_is_reported
 test_scripts.Scripts.test_compressed_stream
 test_scripts.Scripts.test_linked_project_excluded
+test_scripts.Scripts.test_local_fixture_correction
 test_scripts.Scripts.test_malformed_codex_record_does_not_hide_following_message
 test_scripts.Scripts.test_manifest_portable_across_working_directories
 test_scripts.Scripts.test_no_implicit_auto
