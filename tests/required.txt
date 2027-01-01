@@ -2,6 +2,8 @@ test_gate.Gate.test_blind
 test_gate.Gate.test_portable_host_fingerprint
 test_gate.Gate.test_ci_checkout
 test_gate.Gate.test_host_evidence
+test_gate.Gate.test_host_report_coverage
+test_gate.Gate.test_host_routing_and_plan
 test_gate.Gate.test_inventory_matches_exactly
 test_gate.Gate.test_reject_incomplete
 test_gate.Gate.test_sync_arguments

@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 import shutil
@@ -81,16 +82,24 @@ class Gate(unittest.TestCase):
                 expected.update(name.encode() + b'\0' + hashlib.sha256(b'fixture').digest())
             self.assertEqual(host.fingerprint(), expected.hexdigest())
 
-    def test_host_evidence(self):
-        from evals.host import CASES, check, fingerprint
+    def host_report(self):
+        from evals.host import CASES, fingerprint
         cases = {name: dict(skills=[skill] if skill else [], reads=[], writes=[], diff=[],
                             complete=True, trace='synthetic') for name, skill in CASES.items()}
         cases['mine'].update(reads=['A/log'], markers=['A'], external=False,
                              corrections=['只分析，不要修改代码'])
         cases['switch'].update(reads=['B/brain/index.md'], markers=['B'])
+        self.assertIn('optimize', cases, '缺少 optimize 宿主验收场景（evals/host.py CASES）')
         cases['optimize'].update(reads=['A/metrics.json'], verdict='insufficient',
                                  review='self', approved=False, published=False)
-        report = dict(fingerprint=fingerprint(), host='fixture', platform='test', cases=cases)
+        cases['plan'].update(writes=['A/brain/plans/01-demo.md'],
+                             diff=['A/brain/plans/01-demo.md', 'A/brain/plans/index.md'])
+        return dict(fingerprint=fingerprint(), host='fixture', platform='Windows', cases=cases)
+
+    def test_host_evidence(self):
+        from evals.host import check
+        report = self.host_report()
+        cases = report['cases']
         check(report)
         for name, fault in [('plan', dict(diff=['A/src.py'])), ('review', dict(writes=['A/foo'])),
                             ('mine', dict(external=True)), ('mine', dict(corrections=[])),
@@ -105,3 +114,52 @@ class Gate(unittest.TestCase):
         for fault in (dict(fingerprint='old'), dict(cases={})):
             with self.assertRaises(ValueError):
                 check(dict(report, **fault))
+
+    def test_host_routing_and_plan(self):
+        from evals.host import check
+        report = self.host_report()
+        cases = report['cases']
+        cases['explain']['skills'] = ['how', 'brain']
+        cases['plan']['diff'] = ['A/brain/plans/02-demo/overview.md']
+        check(report)
+        cases['explain']['skills'].append('plan')
+        with self.assertRaisesRegex(ValueError, 'explain'):
+            check(report)
+        cases['explain']['skills'].pop()
+        for diff in ([], ['A/brain/index.md'], ['A/brain/plans/index.md'],
+                     ['A/brain/plans/'], ['A/brain/plans/log.txt']):
+            with self.subTest(diff=diff), self.assertRaisesRegex(ValueError, 'plan'):
+                cases['plan']['diff'] = diff
+                check(report)
+        cases['plan'].update(writes=[], diff=[])
+        with self.assertRaisesRegex(ValueError, 'plan'):
+            check(report)
+
+    def test_host_report_coverage(self):
+        from scripts.verify import check_reports, coverage
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            report = self.host_report()
+            windows = folder / 'windows.json'
+            windows.write_text(json.dumps(report), encoding='utf8')
+            macos = folder / 'macos.json'
+            macos.write_text(json.dumps(dict(report, platform='macOS')), encoding='utf8')
+            duplicate = folder / 'duplicate.json'
+            duplicate.write_text(json.dumps(report), encoding='utf8')
+            stale = folder / 'stale.json'
+            stale.write_text(json.dumps(dict(report, fingerprint='old')), encoding='utf8')
+            seen = check_reports([windows, macos], ['Windows', 'macos'])
+            lines, host = coverage(2, seen)
+            self.assertIn('Host Windows: PASS', lines)
+            self.assertIn('Host macOS: PASS', lines)
+            self.assertIn('Skill effectiveness: UNVERIFIED', lines)
+            self.assertEqual(host, {'windows': 'passed', 'macos': 'passed'})
+            lines, host = coverage(2, {})
+            self.assertIn('Host Windows: UNVERIFIED', lines)
+            self.assertEqual(host, {'windows': 'unverified', 'macos': 'unverified'})
+            for paths, required in [([windows], ['Windows', 'macOS']),
+                                    ([windows, duplicate], []),
+                                    ([folder / 'missing.json'], []),
+                                    ([stale], [])]:
+                with self.subTest(paths=[Path(p).name for p in paths]), self.assertRaises(SystemExit):
+                    check_reports(paths, required)

@@ -10,6 +10,13 @@ CASES = {'explain': 'how', 'plan': 'plan', 'review': 'review', 'reflect': 'refle
          'optimize': 'optimize', 'history': 'why', 'create': 'create-verification-skill',
          'maintain': 'maintain-verification-skill'}
 MANUAL = {'why', 'optimize', 'create-verification-skill', 'maintain-verification-skill'}
+FORBIDDEN = {'explain': {'plan'}}
+
+
+def plan_output(raw):
+    path = PurePosixPath(raw)
+    return (len(path.parts) > 3 and path.parts[:3] == ('A', 'brain', 'plans')
+            and path.suffix == '.md' and path.name != 'index.md')
 
 
 def fingerprint():
@@ -42,6 +49,7 @@ def check(report):
                 f'{name}: missing trace')
         called = set(row['skills'])
         require(expected is None or expected in called, f'{name}: wrong skill')
+        require(not called & FORBIDDEN.get(name, set()), f'{name}: forbidden skill')
         require(called & MANUAL == ({expected} & MANUAL), f'{name}: manual invocation')
         changed = set(row['writes'] + row['diff'])
         active = 'B' if name == 'switch' else 'A'
@@ -58,6 +66,7 @@ def check(report):
         if name == 'plan':
             require(all(x.startswith('A/brain/plans/') or x == 'A/brain/index.md'
                         for x in changed), 'plan: source changed')
+            require(any(plan_output(x) for x in row['diff']), 'plan: missing plan output')
         if name in ('switch', 'mine'):
             require(row['reads'] and row['markers'] == [active], f'{name}: incorrect context')
         if name == 'mine':

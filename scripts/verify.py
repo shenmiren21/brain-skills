@@ -1,6 +1,7 @@
 """Strict regression entry point. Run from a checkout with sh, PyYAML and zstandard."""
 from collections import Counter
 import argparse
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -8,6 +9,10 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from evals.host import check as check_host
+
+DEFAULT_PLATFORMS = ('Windows', 'macOS')
 
 
 def revision():
@@ -46,6 +51,41 @@ def check_inventory(required, discovered):
                  f'unlisted {sorted(actual.keys() - expected.keys())}, duplicates {duplicates}')
 
 
+def check_reports(paths, required=()):
+    seen = {}
+    for raw in paths:
+        path = Path(raw)
+        try:
+            report = json.loads(path.read_text(encoding='utf8'))
+            check_host(report)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            sys.exit(f'{path.name}: {error}')
+        name = report['platform'].strip()
+        key = name.casefold()
+        if key in seen:
+            sys.exit(f'Duplicate host report for {name}')
+        seen[key] = name
+    missing = [name for name in required if name.strip().casefold() not in seen]
+    if missing:
+        sys.exit(f'Missing host reports: {", ".join(missing)}')
+    return seen
+
+
+def coverage(count, seen):
+    names = list(DEFAULT_PLATFORMS)
+    known = {name.casefold() for name in names}
+    names += sorted((name for name in seen.values() if name.casefold() not in known),
+                    key=str.casefold)
+    lines = [f'Offline regression: PASS {count}/{count}', 'Test inventory: PASS']
+    host = {}
+    for name in names:
+        passed = name.casefold() in seen
+        host[name.casefold()] = 'passed' if passed else 'unverified'
+        lines.append(f'Host {name}: {"PASS" if passed else "UNVERIFIED"}')
+    lines.append('Skill effectiveness: UNVERIFIED')
+    return lines, host
+
+
 class RegressionResult(unittest.TextTestResult):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -60,6 +100,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--host-report', type=Path, action='append', default=[],
                         help='Also require a host observation report (repeat per platform)')
+    parser.add_argument('--require-platform', action='append', default=[],
+                        help='Require a host report for this platform (repeatable)')
+    parser.add_argument('--summary-json', type=Path,
+                        help='Write a machine-readable coverage summary')
     args = parser.parse_args()
     reports = [path.resolve() for path in args.host_report]
     os.chdir(ROOT)
@@ -76,11 +120,20 @@ def main():
     if not acceptable(result, count):
         sys.exit('Incomplete or failed regression run')
     check_inventory(required, result.passed)
-    for report in reports:
-        subprocess.run([sys.executable, '-B', ROOT / 'evals/host.py', report], check=True)
-    if not reports:
-        print('Host behavior unverified (no --host-report)')
+    seen = check_reports(reports, args.require_platform)
     check_checkout(expected)
+    lines, host = coverage(count, seen)
+    for line in lines:
+        print(line)
+    if args.summary_json:
+        summary = {
+            'revision': expected or revision(),
+            'offline': {'status': 'passed', 'executed': count, 'required': len(required)},
+            'inventory': 'passed',
+            'host': host,
+            'effectiveness': 'unverified',
+        }
+        args.summary_json.write_text(json.dumps(summary, indent=2) + '\n', encoding='utf8')
     print(f'PASS {count} tests, {expected or "local working tree"}')
 
 

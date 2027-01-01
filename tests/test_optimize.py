@@ -13,6 +13,9 @@ class Optimize(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
         source = Path(__file__).resolve().parents[1] / 'skills/optimize'
+        script = source / 'scripts/compare.py'
+        self.assertTrue(source.is_dir(), f'缺少被测实现目录：{source}')
+        self.assertTrue(script.is_file(), f'缺少被测实现脚本：{script}')
         self.skill = shutil.copytree(source, self.root / '独立 安装')
         self.records = [dict(project='A', workload='build', environment='cold', unit='ms',
                              checks='suite-v1', run=str(number), phase=phase, value=value, passed=True)

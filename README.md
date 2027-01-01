@@ -109,5 +109,5 @@ $env:BRAIN_PYTHON = py -3 -c "import sys; print(sys.executable)"
 py -3 -B scripts/verify.py
 ```
 
-新增、重命名或删除测试时同步维护 [必测清单](tests/required.txt)。严格入口核对发现和成功执行的用例 ID，遇到缺项、重复、未登记、跳过或失败时返回非零。未安装 sh 的本地开发可使用上面的 unittest 命令查看部分结果。
+新增、重命名或删除测试时同步维护 [必测清单](tests/required.txt)。严格入口核对发现和成功执行的用例 ID，遇到缺项、重复、未登记、跳过或失败时返回非零，并逐行报告离线回归、必测清单、各平台宿主证据和技能效果的覆盖状态；未传宿主报告时对应项标为未验证。完整宿主验收可用 `--require-platform` 指定必须提交的平台，用 `--summary-json` 输出机器可读状态。未安装 sh 的本地开发可使用上面的 unittest 命令查看部分结果。
 技能行为对照见 [盲评说明](evals/README.md)。回归测试通过仅代表工程检查通过。
