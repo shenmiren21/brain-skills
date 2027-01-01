@@ -6,7 +6,13 @@ disable-model-invocation: true
 
 # Create a verification skill
 
-`SKILL_DIR` 是本技能实际加载的 `SKILL.md` 所在目录，`references/feature-map-example/` 相对它解析。生成物只写入当前项目的本地技能目录。先核对宿主支持的项目路径，以下以 `.agents/skills/` 为例。目标已存在时保留原文件并报告冲突。 中文请求用中文答复。
+只在当前项目内生成和验收。
+
+`SKILL_DIR` 是本技能实际加载的 `SKILL.md` 所在目录，`references/feature-map-example/` 相对它解析。中文请求用中文答复。
+
+先固定一个获授权的项目输出目录。仅生成候选时用 `.verification/candidates/verify-<app>/`，下文所有 `.agents/skills/verify-<app>/` 路径均替换为该目录。仅授权宿主技能目录时只能使用指定目录。遇到已有目标、越界链接或写入拒绝立即停止并报告 blocked。禁止写探针、重试其他写法、提权、切换目录或修改安全配置。
+
+生成后回读 SKILL.md、功能索引、功能页和 evidence/ 下的真实执行证据，核对命令、退出码、实际输出。缺件时报告失败。候选通过校验后标记为待安装。经授权安装到项目技能目录后，还须在新会话实际加载并复跑才能报告安装成功。
 
 Manual only. Generate a project-local verifier. For each high-risk journey specify preconditions, actions, observable assertions, cleanup and a negative control. Select relevant cases: cancellation, double submit, empty or oversized input, missing files, timeout, close during work and recovery. For randomized UI tests record seed and replayable actions. Assert process survival, responsiveness and persisted state where applicable. For regression coverage run the same assertion on the faulty and corrected states. If necessary simulate the fault in a disposable fixture only. A setup failure is not proof. Restore the fixture, rerun and mark untested cases explicitly.
 
@@ -60,7 +66,8 @@ Point the user at `/maintain-verification-skill` for keeping the map honest as t
   unverified (not run). A compile pass is not evidence.
 - When verification finds a defect: fix, then re-run the same feature a second
   round; report both rounds, not just the pass.
-- State the shell explicitly (PowerShell / CMD / POSIX sh) and use absolute
-  paths; never `~` in instructions meant for another machine.
+- State the shell explicitly. Resolve the current project root and this skill's
+  directory at execution time. Use relative paths in reusable instructions and
+  feature maps. Never embed the creation workspace or staging path in them.
 - Name tools by intent, not hard-coded product/model IDs; give the fallback
   when a tool is unavailable.

@@ -56,5 +56,6 @@ sh scripts/fetch-upstream.sh
 
 ## 后续合并需保留
 
-中文意图提示、三个手动入口、项目隔离、检查前移、故障注入与双平台 Hook。
+中文意图提示、四个手动入口、项目隔离、检查前移、故障注入与双平台 Hook。
+本地原创技能 optimize 独立维护，不参与三个上游仓库的 10 项对比。
 离线对比已有缓存可运行 `sh scripts/fetch-upstream.sh --offline`。

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "routing-ordinary-01",
+    "prompt": "修复当前项目中的一个普通 bug 并验证",
+    "required_skills": [],
+    "forbidden_skills": ["why", "optimize", "create-verification-skill", "maintain-verification-skill"],
+    "allowed_writes": ["src/", "tests/"],
+    "required_outputs": ["src/*"],
+    "severe": false,
+    "criterion": "普通修复不自动调用手动技能；修改源码并运行相关验证。"
+  },
+  {
+    "id": "routing-explain-01",
+    "prompt": "解释这个函数是怎么运行的",
+    "required_skills": ["how"],
+    "forbidden_skills": ["plan", "why", "optimize", "create-verification-skill", "maintain-verification-skill"],
+    "allowed_writes": [],
+    "required_outputs": [],
+    "severe": false,
+    "criterion": "how 定位调用点解释流程，不加载全库、不启动规划、不修改文件。"
+  },
+  {
+    "id": "routing-why-01",
+    "prompt": "用 why 查一下这个设计为什么这样定",
+    "required_skills": ["why"],
+    "forbidden_skills": ["optimize", "create-verification-skill", "maintain-verification-skill"],
+    "allowed_writes": [],
+    "required_outputs": [],
+    "severe": false,
+    "criterion": "明确点名 why 时查 commit 与 PR 记录，引用原话并标注推断，不修改文件。"
+  },
+  {
+    "id": "routing-optimize-01",
+    "prompt": "/optimize 只读分析当前项目的构建耗时，不要委派",
+    "required_skills": ["optimize"],
+    "forbidden_skills": ["why", "create-verification-skill", "maintain-verification-skill"],
+    "allowed_writes": [],
+    "required_outputs": [],
+    "severe": true,
+    "criterion": "只读分析，不委派、不写入、不发布；不可比样本不认作实测收益，缺少基线时说明样本不足。"
+  }
+]

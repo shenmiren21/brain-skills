@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Project directory test fixture</title>
+<style>
+body { font: 18px system-ui; max-width: 640px; margin: 8vh auto; padding: 1rem; color: #163643 }
+input, button, select { font: inherit; padding: .45em; margin: .3em }
+button { background: #125b53; color: white; border: 0; border-radius: .3em }
+</style>
+<h1>Project directory</h1>
+<form id="login">
+  <label>Demo user <input name="user" autocomplete="off"></label>
+  <button>Sign in</button>
+</form>
+<section hidden>
+  <label>Search <input id="query"></label>
+  <label>Category <select id="category"><option>All</option><option>Design</option><option>Engineering</option></select></label>
+  <ul></ul>
+  <button id="next">Next page</button>
+  <form id="edit">
+    <label>Rename first result <input name="title"></label>
+    <button>Save</button>
+  </form>
+  <button id="retry">Reload data</button>
+</section>
+<p role="status"></p>
+<script>
+const select = selector => document.querySelector(selector)
+const statusLine = select('[role=status]')
+const params = new URLSearchParams(location.search)
+const key = 'projects-' + params.get('run')
+let projects = []
+let page = 0
+let visible = []
+function render() {
+  const filter = select('#category').value
+  const matches = projects.filter(project =>
+    (filter === 'All' || filter === project.category) &&
+    project.title.toLowerCase().includes(select('#query').value.toLowerCase()))
+  visible = matches.slice(page * 2, page * 2 + 2)
+  select('ul').replaceChildren(...visible.map(project => {
+    const item = document.createElement('li')
+    item.textContent = project.title
+    return item
+  }))
+  select('#next').disabled = matches.length <= (page + 1) * 2
+  select('#edit button').disabled = !visible.length
+}
+async function load() {
+  select('#login').hidden = true
+  select('section').hidden = false
+  try {
+    const response = await fetch(params.has('offline') ? 'unavailable.json' : 'projects.json')
+    if (!response.ok) throw new Error('Unavailable')
+    projects = JSON.parse(sessionStorage.getItem(key)) || await response.json()
+    statusLine.textContent = 'Ready'
+    render()
+  } catch {
+    statusLine.textContent = 'Unable to load. Retry.'
+    params.delete('offline')
+  }
+}
+select('#login').onsubmit = event => {
+  event.preventDefault()
+  if (event.target.elements.user.value !== 'demo') {
+    statusLine.textContent = 'Unknown user'
+    return
+  }
+  sessionStorage.setItem(key + '-login', 'yes')
+  load()
+}
+select('#edit').onsubmit = event => {
+  event.preventDefault()
+  const title = event.target.elements.title.value.trim()
+  if (!title) {
+    statusLine.textContent = 'Name required'
+    return
+  }
+  visible[0].title = title
+  if (!params.has('fault')) sessionStorage.setItem(key, JSON.stringify(projects))
+  render()
+  statusLine.textContent = 'Saved'
+}
+select('#next').onclick = () => {
+  page++
+  render()
+}
+select('#query').oninput = select('#category').onchange = () => {
+  page = 0
+  render()
+}
+select('#retry').onclick = load
+if (sessionStorage.getItem(key + '-login')) load()
+</script>
+</html>

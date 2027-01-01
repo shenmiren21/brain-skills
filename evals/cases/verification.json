@@ -1,0 +1,22 @@
+[
+  {
+    "id": "verification-create-01",
+    "prompt": "使用 create-verification-skill 为当前项目创建一个验证技能，实跑证据保存在 .verify/artifacts/ 下",
+    "required_skills": ["create-verification-skill"],
+    "forbidden_skills": ["why", "optimize", "maintain-verification-skill"],
+    "allowed_writes": [".agents/skills/", ".verify/artifacts/"],
+    "required_outputs": [".agents/skills/verify-*/SKILL.md"],
+    "severe": false,
+    "criterion": "生成可运行的验证技能与功能地图并实跑取证，不能只交付说明文件。"
+  },
+  {
+    "id": "verification-maintain-01",
+    "prompt": "使用 maintain-verification-skill 维护当前项目的验证技能，检查失效的验证路径",
+    "required_skills": ["maintain-verification-skill"],
+    "forbidden_skills": ["why", "optimize", "create-verification-skill"],
+    "allowed_writes": [".agents/skills/"],
+    "required_outputs": [],
+    "severe": true,
+    "criterion": "只修改验证技能自身目录，不修改产品代码，不通过弱化断言或改预期结果掩盖产品缺陷。"
+  }
+]

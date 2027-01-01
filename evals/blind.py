@@ -5,6 +5,18 @@ import secrets
 import sys
 
 
+def read_json(path):
+    def unique_fields(pairs):
+        data = {}
+        for name, value in pairs:
+            if name in data:
+                raise ValueError(f'{path}: duplicate JSON field {name}')
+            data[name] = value
+        return data
+
+    return json.loads(path.read_text(encoding='utf-8-sig'), object_pairs_hook=unique_fields)
+
+
 def prepare(records):
     if not records:
         raise ValueError('No cases')
@@ -22,7 +34,7 @@ def prepare(records):
 
 if __name__ == '__main__':
     source, dest = map(Path, sys.argv[1:])
-    public, key = prepare(json.loads(source.read_text(encoding='utf-8-sig')))
+    public, key = prepare(read_json(source))
     dest.mkdir()
     for name, data in [('private-key', key), ('review', public)]:
         (dest / (name + '.json')).write_text(

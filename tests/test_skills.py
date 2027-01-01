@@ -34,9 +34,11 @@ class SkillIsolation(unittest.TestCase):
                     self.assertIn('手动', description)
 
     def test_standalone_resources(self):
-        for name in ('how', 'meditate', 'create-verification-skill', 'ruminate'):
+        for name in ('how', 'meditate', 'create-verification-skill', 'ruminate', 'optimize'):
             with self.subTest(skill=name):
-                install = shutil.copytree(SKILLS / name, self.root / name / '独立安装')
+                source = SKILLS / name
+                self.assertTrue(source.is_dir(), f'缺少技能目录：{source}')
+                install = shutil.copytree(source, self.root / name / '独立安装')
                 body = (install / 'SKILL.md').read_text(encoding='utf-8')
                 self.assertIn('SKILL_DIR', body)
                 refs = set(re.findall(r'(?:`|\$SKILL_DIR/)((?:references|scripts)/[\w./-]+)', body))
